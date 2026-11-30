@@ -195,7 +195,7 @@ Comando: `uv run --locked python -m pytest tests/contracts/test_idealista_reproc
 - [x] Fase 4: recuperação local e candidatos separados validados.
 - [x] Fase 5: código/gates do piloto e evidência real da US4 concluídos.
 - [x] Cinco contratos verdes, coleta confirma cinco casos e travas 001–013 íntegras.
-- [ ] Ruff/suíte completa/model_docs/dbt aplicáveis verdes; CI remoto aprovado quando a entrega Git for autorizada.
+- [x] Ruff/suíte completa/model_docs/dbt aplicáveis verdes; CI remoto aprovado quando a entrega Git for autorizada.
 - [x] Snapshot novo real, agosto, hashes protegidos e igualdade dos critérios não dependentes conferidos.
 - [x] Catálogo definitivo funciona e não referencia candidato removido.
 - [x] Uso/armazenamento Google confirmados pelo autor; orçamento e ausência de dados individuais no Git conferidos.
@@ -203,12 +203,12 @@ Comando: `uv run --locked python -m pytest tests/contracts/test_idealista_reproc
 
 **Registro da Fase**:
 
-- Status: Concluída localmente — piloto real e incorporação concluídos; gate de entrega CI remoto condicionado ao fluxo Git autorizado.
+- Status: Concluída — reprocessamento/piloto reais, cobertura aceita e entrega Git/CI remoto verificados.
 - Feito: importação real de 307 arquivos/23.062 únicos, repetição unchanged, rebuild 013-real-20261128T1731 completed, agosto idêntico nas colunas originais, outras fontes e critérios independentes preservados, catálogo definitivo consultado após remover candidato; relatório agregado e pacote privado do piloto preparados.
 - Contrato: cinco contratos verdes na suíte completa; collect-only confirma cinco; SHA256 das 13 travas íntegros. Arquivos travados não foram alterados nem retravados.
 - Testes executados: `uv run --locked python -m pytest -q --tb=short --basetemp .data/tmp/013-google-paid-full` → 909 passed em 1020,70 s; após a correção final de exportação, 32 testes focados passaram pelo comando registrado na Fase 5. Ruff/model_docs e 13 travas íntegros. Novo rebuild real com `--enrichment` terminou completed e validou todos os outputs/catálogo por coordenador; recuperação/rollback permanecem verificados em fixtures, sem injeção de falhas no lake real.
 - Retomada concluída em 2026-11-28: 20.564 anúncios com freguesia (89,17%), 2.498 sem aceite, quatro associações externas rastreadas. A freguesia alvo tem quatro elegíveis e segue sem mediana própria. Reconfirmação por SHA256: 15 caminhos promovidos, 3.040 arquivos protegidos e 381 de origem. Contagens de 36 tabelas conferidas, views finais consultáveis após remoção do candidato. Relatórios principal/JSON/CSV e piloto atualizados. Prova privada 013-google-final-proof.json.
-- Pendências: somente CI remoto/scan no PR, dependentes do fluxo Git ainda não autorizado. Custo efetivamente faturado está explicitamente desconhecido; métrica de custo é estimativa conservadora documentada. Sem novo aceite de uso/armazenamento Google ou gasto neste piloto; configuração padrão disabled, sem autorização de recorrência. Não declarar prova remota nem feature Implementada enquanto o checklist de entrega estiver aberto.
+- Pendências de implementação: nenhuma. Entrega autorizada na PR 16; quality e secrets aprovados no run 46434103780, SHA 80fe705dd026a141eec5d19e8eb7a7ca91b4f12e: 907 testes/3 skips esperados, Ruff, model_docs e builds offline até Gold aprovados. Custo efetivamente faturado permanece desconhecido, explicitamente separado da estimativa histórica. Política disabled/no_budget/teto vazio, sem novas consultas ou recorrência.
 - Decisão posterior: enriquecimento externo encerrado pelo autor por benefício insuficiente; 20.564 anúncios com freguesia e 2.498 ausentes explicitamente aceitos. Quatro decisões históricas preservadas, sem reconstrução desnecessária. Configuração disabled/no_budget/teto vazio e gate real com provedor sentinela confirmou zero chamadas; 15 hashes de caminhos promovidos coincidem com o journal completed. Documentação e memória atualizadas; prova privada 013-enrichment-closure-proof.json. Verificação proporcional: 15 testes, Ruff/model_docs e trava 013 aprovados; a suíte de 909 testes anterior permanece como evidência histórica.
 
 ## Dependencies & Execution Order
@@ -264,9 +264,9 @@ MVP: US1 entrega captura e diagnóstico; US2 entrega os resultados finais locais
 - [x] T050 Corrigir C-002 (origem: T041, SC-003, Constitution Quality Gate 3): preparar na fixture standalone do CI o diretório de saída de `idealista_territory_resolution`; reproduzir a sequência seed + dbt da workflow em raiz isolada e validar todos os modelos/testes Idealista, sem remover ou ignorar a auditoria territorial.
 
 **Registro da Fase**
-- Status: Concluída localmente; aguardando repetição do gate remoto.
-- Evidência: run remoto 46432034615 aprovou Ruff, 906 testes Python (3 skips de plataforma) e documentação; falhou no dbt standalone porque o diretório do novo Parquet não foi criado pela fixture. Scan de segredos aprovado.
+- Status: Concluída e aprovada no CI remoto.
+- Evidência: run remoto 46432034615 aprovou Ruff, 906 testes Python (3 skips esperados: um caso Windows e dois dependentes da dimensão CAOP privada ausente no CI) e documentação; falhou no dbt standalone porque o diretório do novo Parquet não foi criado pela fixture. Scan de segredos aprovado.
 - Feito: a fixture cria o diretório de exportação da auditoria; regressão executa seed e build dbt standalone, exige 20 decisões e nenhum resultado ignorado/falho. Nenhum código de produção ou contrato/helper alterado.
 - Contrato: `uv run --locked python -m pytest tests/integration/test_idealista_build.py tests/contracts/test_idealista_reprocess_contract.py -q --tb=short --basetemp .data/tmp/013-ci-fixture-fix` → 12 passed em 38,15 s, incluindo 5/5 contratos; `check-contract-tests.ps1 -Slug 013-idealista-reprocessamento-territorial` → trava íntegra. Ruff geral aprovado.
 - Testes executados: sequência CLI seed + dbt da workflow em `.data/ci-idealista-013-fix-v2`, target/log isolados, com 36/36 resultados aprovados. Antes da correção, mesma falha remota reproduzida em `.data/ci-idealista-013-fix`; não reutilizar run fixture imutável. Prova privada `013-ci-fixture-dbt.log`.
-- Pendências: gate remoto do checklist de release.
+- Gate remoto: [run 46434103780](https://github.com/johnosd/living-recommender/actions/runs/46434103780), SHA `80fe705dd026a141eec5d19e8eb7a7ca91b4f12e`, quality/secrets aprovados; 907 testes/3 skips esperados e todos os builds até Gold. Idealista standalone: PASS=36, ERROR=0, SKIP=0. Pendências de implementação: nenhuma.

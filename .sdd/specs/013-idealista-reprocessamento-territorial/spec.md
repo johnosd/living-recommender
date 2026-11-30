@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-28
 
-**Status**: Em Execução
+**Status**: Convergida
 
 **Input**: Atualizamos a captura do Idealista porque muitos itens estavam sem região, concelho e freguesia. Revisar a ingestão e reprocessar novembro/2026 completamente até Gold, catálogo e relatórios locais, preservando outras fontes e verificando compatibilidade com agosto/2025. Recuperar localização pelos dados existentes e incluir piloto de enriquecimento externo.
 
