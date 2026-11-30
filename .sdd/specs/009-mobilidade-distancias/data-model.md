@@ -100,5 +100,5 @@ vigentes (`pole_id`, `name`, `kind`, `routing_group`, `scope`, `latitude`, `long
   (`dico`, `name`, `pole_id`, `mode`, `reason`, `expected_absence`), `mobility_pending.csv`,
   `mobility_stale.csv` e `mobility_retired.csv` (pares gravados de polos que saíram do catálogo: `dico`, `name`,
   `pole_id`, `mode`, `source_run_id`). Todos levam as colunas `attribution` e `usage_restriction` (vazias nas linhas de
-  linha reta; "Tempos de viagem: Google" e o risco aceito nas demais), e o texto do `build_mobility` as repete (T032).
+  linha reta; "Tempos de viagem: Google" e a decisão de uso/armazenamento nas demais), e o texto do `build_mobility` as repete (T032).
   `expected_absence = true` quando o município está numa ilha sem polo elegível.

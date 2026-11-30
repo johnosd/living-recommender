@@ -49,7 +49,7 @@ Como autor do projeto (e futuro ranker), quero uma tabela com um registro por mu
 2. **Given** um critério marcado como `disponível` no catálogo, **When** não existe nenhum valor para ele no perfil, **Then** o build falha com uma mensagem que nomeia o critério.
 3. **Given** um critério marcado como `fonte pendente` (ex.: poder de compra do upload manual, se ausente), **When** o build roda, **Then** o build passa e o critério aparece como pendente no mart de qualidade.
 4. **Given** um dataset cujo ano mais recente não cobre um município, **When** o perfil é montado, **Then** esse município usa o seu ano mais recente com valor, a linha registra o ano usado e a bandeira "período anterior ao nacional".
-5. **Given** um indicador de mobilidade de carro, **When** ele aparece no perfil e no catálogo, **Then** traz a atribuição "Tempos de viagem: Google" e a restrição de uso da fonte; o de linha reta traz a atribuição da CAOP.
+5. **Given** um indicador de mobilidade de carro, **When** ele aparece no perfil e no catálogo, **Then** traz a atribuição "Tempos de viagem: Google" e os metadados de uso disponíveis; o de linha reta traz a atribuição da CAOP.
 6. **Given** o clima diário de um município, **When** o perfil é montado, **Then** existem médias mensais e anuais, percentuais de dias extremos e TCI mensal e anual calculados pelas regras documentadas.
 
 ---
@@ -115,7 +115,7 @@ Como autor, quero um perfil por freguesia para o drill-down: indicadores própri
 - **FR-005**: Valores ausentes DEVEM permanecer ausentes, com o motivo (símbolo da fonte, sem publicação, sem rota, amostra insuficiente). Nenhum valor DEVE ser imputado.
 - **FR-006**: O perfil DEVE incluir os indicadores do catálogo do MVP que têm dado no lake: cinemas e sessões de espetáculos ao vivo por 10 mil habitantes; agências bancárias por 10 mil habitantes; poder de compra per capita (INE); desemprego registado, ganho médio mensal e emprego por setor; escolas não superiores por mil jovens e presença de ensino superior no município; residentes, densidade, % 25–39 anos e % 65+; % de população estrangeira; hospitais no município e farmácias por 10 mil habitantes; taxa de criminalidade e crimes contra pessoas por mil habitantes; fogos novos concluídos por mil habitantes.
 - **FR-007**: O perfil DEVE incluir, por município, a distância em linha reta (km) e a distância e o tempo de carro (km e minutos) até Lisboa, Porto, a sede de distrito (ou capital regional) e o aeroporto mais próximo, a partir de `stg_municipality_pole_distance`. Só pares `ok` viram valor.
-- **FR-008**: Os indicadores de carro DEVEM levar a atribuição "Tempos de viagem: Google" e a restrição de uso registrada (ADR-002 D8, ADR-004); a linha reta leva a atribuição da CAOP.
+- **FR-008**: Os indicadores de carro DEVEM levar a atribuição "Tempos de viagem: Google" com uso e armazenamento confirmados pelo autor (ADR-002 D8, ADR-004); a linha reta leva a atribuição da CAOP.
 
 **Aluguel (P1)**
 
@@ -207,3 +207,5 @@ Como autor, quero um perfil por freguesia para o drill-down: indicadores própri
 - Q: A spec calcula os parâmetros de normalização? → A: Sim, P5, P95, mínimo, máximo e n por critério, guardados na versão do catálogo.
 - Q: Mart de qualidade de dados? → A: Sim, como P2.
 - Q: Exportar o catálogo e os marts para o formato do ranker (`criteria.json`, `published/vN`)? → A: Não; fica na Fase 4.
+
+Atualização do autor (2026-11-28): uso e armazenamento Google confirmados. Campo usage_restriction é opcional; fonte e atribuição continuam obrigatórias, sem novo aceite de risco para o provedor.

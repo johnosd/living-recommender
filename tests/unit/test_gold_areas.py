@@ -32,6 +32,14 @@ def by_key(frame, key):
     return {(row[key], row["typology"]): row for row in frame.to_dict("records")}
 
 
+def test_validated_effective_region_is_used_without_changing_declared_region():
+    frame = pd.DataFrame(listings(12, 800, dico="0301", region=None))
+    frame["resolved_region"] = "Norte"
+    actual = region_rent_stats(frame, TOWNS)
+    assert set(actual.source_region) == {"Norte"}
+    assert frame.source_region.isna().all()
+
+
 def test_a_district_with_one_municipality_reproduces_the_municipal_statistics():
     rows = [*listings(14, 900.0, dico="0301"), *listings(1, 9000.0, dico="0301"),
             *listings(4, 600.0, dico="0301", typology="T1"), *listings(3, 950.0, dico="0301", area=5.0)]

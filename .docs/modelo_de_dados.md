@@ -5,7 +5,7 @@
 
 ## Resumo
 
-- Tabelas: 35 (bronze 14, silver 11, gold 10)
+- Tabelas: 36 (bronze 14, silver 12, gold 10)
 - Relacionamentos declarados: 26
 - Cobertura de descrição: tabelas 100%, colunas 97%
 
@@ -121,10 +121,10 @@ erDiagram
 
 | Camada | Tabelas com descrição | Colunas com descrição |
 | --- | --- | --- |
-| bronze | 14/14 (100%) | 189/198 (95%) |
-| silver | 11/11 (100%) | 158/166 (95%) |
+| bronze | 14/14 (100%) | 193/202 (96%) |
+| silver | 12/12 (100%) | 177/185 (96%) |
 | gold | 10/10 (100%) | 208/208 (100%) |
-| total | 35/35 (100%) | 555/572 (97%) |
+| total | 36/36 (100%) | 578/595 (97%) |
 
 ### Sem descrição
 
@@ -345,6 +345,10 @@ Relacionamentos:
 | bedrooms | bigint | Número de quartos derivado da tipologia (T2 = 2); nulo quando a tipologia é ausente ou inválida. | — |
 | typology | varchar | Tipologia normalizada: `T0`, `T1`, `T2`, `T3` ou `T4+` (quatro ou mais quartos); nulo quando ausente ou inválida. | — |
 | quality_flags | varchar | Alertas de qualidade separados por `&#124;` (`missing_or_invalid_price`, `missing_or_invalid_area`, `missing_or_invalid_typology`); vazio quando não há. | — |
+| resolved_region | varchar | Região efetiva validada, sem alterar o declarado em source_region. | — |
+| region_match_method | varchar | Método e evidência da resolução da região efetiva. | — |
+| resolution_version | varchar | Versão identificável das regras de resolução territorial. | — |
+| enrichment_run_id | varchar | Execução de enriquecimento validado, quando aplicável; nulo nos demais casos. | — |
 | source_subregion | varchar | Sub-região informada no arquivo (campo `Sub-região`); nulo quando ausente. | — |
 | source_municipality | varchar | Município informado no arquivo (campo `Município`); nulo quando ausente. | — |
 | source_parish | varchar | Freguesia informada no arquivo (campo `Freguesia`); nulo quando ausente. | — |
@@ -417,7 +421,7 @@ Relacionamentos:
 | poles_catalog_version | varchar | SHA-256 do catálogo de polos resolvido usado no cálculo. | not_null |
 | license_id | varchar | Licença de uso da fonte, como declarada em `config/sources.yml`. | not_null |
 | attribution | varchar | Texto de atribuição que a fonte exige ao citar o dado. | — |
-| usage_restriction | varchar | Restrição de uso da fonte (termos da Google Maps Platform no carro); nulo na linha reta. | — |
+| usage_restriction | varchar | Condições de uso e proveniência da fonte; uso e armazenamento Google confirmados pelo autor. Nulo na linha reta. | — |
 | reference_period | varchar | Período de referência configurado para a fonte (AAAA-MM). | not_null |
 | processed_at_utc | varchar | Instante (UTC, ISO 8601) em que o build processou a linha. | — |
 
@@ -659,7 +663,7 @@ Relacionamentos:
 | dataset_id | varchar | Dataset de origem (por exemplo `recintos_cinema` ou `stg_climate_daily`). | not_null |
 | license_id | varchar | Licença da fonte, copiada linha a linha. | — |
 | attribution | varchar | Atribuição exigida pela fonte (no carro, "Tempos de viagem: Google"). | — |
-| usage_restriction | varchar | Restrição de uso da fonte (Google, Open-Meteo, Idealista); nula quando não há. | — |
+| usage_restriction | varchar | Condições de uso da fonte; nulas quando não há. Uso e armazenamento Google confirmados pelo autor. | — |
 | is_stale | boolean | Só mobilidade; verdadeiro quando o par foi calculado com uma configuração que já não vale. | not_null |
 | origin | varchar | `proprio` (dado do município), `herdado` (aluguel da área, quando o município não tem amostra) ou `ausente`. | accepted_values, not_null |
 | origin_level | varchar | Nível de onde veio o valor: `municipio` (próprio), `distrito` (ou ilha) ou `regiao` (a do Idealista, não a NUTS II); nulo se ausente. | accepted_values |
@@ -813,7 +817,7 @@ Relacionamentos:
 
 | Coluna | Tipo | Descrição | Testes |
 | --- | --- | --- | --- |
-| source_region | varchar | Região do Idealista (não é a NUTS II). | accepted_values, not_null |
+| source_region | varchar | Região efetiva validada na hierarquia do Idealista (não é a NUTS II); o declarado permanece na Silver. | accepted_values, not_null |
 | typology | varchar | Tipologia (`ALL` = todas). | accepted_values, not_null |
 | n_listings | bigint | Anúncios com preço válido na região, inclusive os outliers. | not_null |
 | n_outliers | bigint | Anúncios marcados como outlier (IQR de Tukey, 1,5) no grupo região × tipologia. | not_null |
@@ -971,6 +975,10 @@ Relacionamentos:
 | bedrooms | bigint | Número de quartos derivado da tipologia (T2 = 2); nulo quando a tipologia é ausente ou inválida. | — |
 | typology | varchar | Tipologia normalizada: `T0`, `T1`, `T2`, `T3` ou `T4+` (quatro ou mais quartos); nulo quando ausente ou inválida. | accepted_values |
 | quality_flags | varchar | Alertas de qualidade separados por `&#124;` (`missing_or_invalid_price`, `missing_or_invalid_area`, `missing_or_invalid_typology`); vazio quando não há. | — |
+| resolved_region | varchar | Região efetiva validada, sem alterar o declarado em source_region. | — |
+| region_match_method | varchar | Método e evidência da resolução da região efetiva. | — |
+| resolution_version | varchar | Versão identificável das regras de resolução territorial. | — |
+| enrichment_run_id | varchar | Execução de enriquecimento validado, quando aplicável; nulo nos demais casos. | — |
 | source_subregion | varchar | Sub-região informada no arquivo (campo `Sub-região`); nulo quando ausente. | — |
 | source_municipality | varchar | Município informado no arquivo (campo `Município`); nulo quando ausente. | — |
 | source_parish | varchar | Freguesia informada no arquivo (campo `Freguesia`); nulo quando ausente. | — |
@@ -993,6 +1001,30 @@ Relacionamentos:
 
 - `dico` -> `dim_municipality.dico`
 - `dicofre` -> `dim_parish.dicofre`
+
+### idealista_territory_resolution
+
+- Camada: silver | Domínio: idealista | Tipo: principal
+- Fontes: idealista (not_granted_by_source) — atribuição: "Fonte: Idealista, extração manual; período informado pelo operador"; caop (CC-BY-4.0) — atribuição: "Fonte: Direção-Geral do Território (DGT), CAOP2025"
+- Descrição: Decisão territorial por ocorrência e campo; candidatos não contam como cobertura resolvida.
+
+| Coluna | Tipo | Descrição | Testes |
+| --- | --- | --- | --- |
+| source_run_id | varchar | Execução de origem do snapshot. | not_null |
+| snapshot_sha256 | varchar | Fingerprint do snapshot selecionado. | — |
+| relative_path | varchar | Caminho relativo do arquivo bruto. | not_null |
+| source_row | bigint | Linha do anúncio no arquivo. | not_null |
+| listing_id | varchar | Identidade privada do anúncio na fonte. | not_null |
+| field | varchar | Campo territorial avaliado. | not_null |
+| declared_value | varchar | Valor declarado na captura, preservado. | — |
+| candidate_code | varchar | Candidato sem aceitação, quando houver. | — |
+| accepted_code | varchar | Código ou nome territorial aceito apenas após validação. | — |
+| status | varchar | Situação da decisão territorial. | accepted_values, not_null |
+| method | varchar | Método verificável da decisão. | not_null |
+| reason | varchar | Motivo da decisão ou ausência. | not_null |
+| evidence_ref | varchar | Referência privada à evidência utilizada. | — |
+| resolution_version | varchar | Versão das regras. | not_null |
+| enrichment_run_id | varchar | Execução externa validada quando usada. | — |
 
 ### rpt_parish_crosswalk_coverage
 

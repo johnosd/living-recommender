@@ -14,7 +14,7 @@
 
 - **Catálogo de polos** (`config/poles.yml`): lista declarada e versionada dos pontos de referência. Cada polo tem identificador estável, nome, tipo (`cidade`, `aeroporto`, `sede_distrito`, `capital_regional`), coordenadas e a origem delas, e o grupo de roteamento ao qual pertence (`continente`, `madeira` ou `acores`). Polo novo ou alterado entra por mudança de catálogo, não de código. Os polos de tipo `cidade`, `sede_distrito` e `capital_regional` referenciam um município pelo `dico` e usam o ponto representativo da CAOP desse município; só os aeroportos levam coordenadas próprias.
 - **Distância em linha reta (haversine)** do ponto representativo de **cada um dos 308 municípios** (`representative_lat`/`representative_lon` de `dim_municipality`, spec 001) até **cada polo** do catálogo. Não usa API, não exige chave nem rede.
-- **Catálogo de fonte** da mobilidade em `config/sources.yml`: publicador (Google Maps Platform), licença, método, frequência (cálculo único), atribuição obrigatória ("Tempos de viagem: Google"), restrições dos termos de uso, o risco aceito e a alternativa documentada de substituição.
+- **Catálogo de fonte** da mobilidade em `config/sources.yml`: publicador (Google Maps Platform), licença, método, frequência (cálculo único), atribuição obrigatória ("Tempos de viagem: Google"), decisão de uso e armazenamento confirmada pelo autor e alternativas técnicas documentadas.
 - **Cálculo único de carro pelo Google**, por CLI local rodada pelo operador: do ponto representativo de cada município até os polos **elegíveis** (ver FR-013), no modo `driving`. O bruto de cada resposta é guardado imutável, com manifest. **Decisão do autor (2026-11-21): o transporte público (`transit`) não é calculado agora.** O código aceita modos por catálogo, então habilitá-lo depois (com horário de partida fixo, dia útil, 08:00) é mudança de catálogo, e só os pares novos são cobrados.
 - **Estimativa e teto antes de gastar**: a CLI calcula, sem chamar a API, o número de pares e de elementos que vai consultar, mostra a estimativa de custo e só consulta com confirmação explícita do operador e dentro de um teto de elementos por execução.
 - **Retomada e idempotência**: uma execução interrompida (cota, erro, queda) continua só dos pares pendentes. Pares já gravados não são consultados de novo.
@@ -29,7 +29,7 @@
 - **Seleção do "polo mais próximo"**, "aeroporto mais próximo", normalização, score e a entrada no `criteria_catalog`. É a camada Silver/Gold seguinte; esta spec termina no staging e no relatório.
 - **Tempo de viagem por modo alternativo**: bicicleta, a pé, comboio por GTFS, motor de rotas próprio (`r5py` + OSM + GTFS da CP) ou OpenRouteService. Ficam registrados só como alternativa de substituição do Google.
 - **Destino livre** escolhido pelo usuário (Fase B) e qualquer consulta em tempo de uso.
-- **Google Places**, geocodificação (Google Geocoding está fora do projeto) e qualquer coordenada resolvida por nome.
+- **Google Places**, geocodificação (Google Geocoding pertence ao enriquecimento da feature 013) e qualquer coordenada resolvida por nome.
 - **Interface e publicação**: seletor de modo no site, exibição da atribuição, `published/vN`, `current.json`.
 - **Deploy e agendamento**: Lambda, ECS, Terraform, MWAA. A coleta é local e única; não há execução periódica.
 - **Dados de trânsito em tempo real** e variação por horário além do horário fixo declarado.
@@ -59,7 +59,7 @@ O operador (o autor do projeto) mantém a lista de polos em `config/poles.yml` e
 
 O operador roda a CLI local que consulta o Google para os pares elegíveis (município → polo), no modo carro, uma única vez (os modos habilitados vêm do catálogo; hoje só `driving`). Antes de gastar, a CLI mostra quantos elementos vai consultar e a estimativa de custo e pede confirmação. Cada resposta é guardada como bruto imutável. Se a cota ou a conexão falha no meio, o operador roda o mesmo comando e ele continua dos pares pendentes.
 
-**Why this priority**: o tempo de carro complementa a linha reta no critério de distância; o transporte público, que o ADR-002 D8 também previa na v1, ficou para depois por decisão do autor. Fica abaixo da US1 porque tem custo, depende de chave, de cota e de um risco de termos aceito, e porque a US1 já entrega valor sozinha.
+**Why this priority**: o tempo de carro complementa a linha reta no critério de distância; o transporte público, que o ADR-002 D8 também previa na v1, ficou para depois por decisão do autor. Fica abaixo da US1 porque tem custo, depende de chave, de cota e de um uso e armazenamento confirmados, e porque a US1 já entrega valor sozinha.
 
 **Independent Test**: com um servidor simulado do Google (fixtures de respostas gravadas, incluindo erros) e um catálogo pequeno, rodar a CLI em modo de estimativa e conferir que **nenhuma** chamada é feita; rodar com confirmação e conferir brutos, manifest e staging; interromper no meio (falha simulada) e retomar conferindo que só os pendentes são consultados.
 
@@ -88,7 +88,7 @@ O operador consulta um relatório que mostra, por modo e por polo, quantos munic
 1. **Given** um staging com todos os estados possíveis, **When** o relatório é gerado, **Then** para cada modo e polo as contagens `ok`, `sem_rota`, `falha` e `pendente` somam o total esperado (`308 × polos elegíveis` nos modos do Google; `308 × polos` na linha reta).
 2. **Given** pares com `sem_rota`, **When** o relatório é gerado, **Then** cada um é listado com `dico`, nome do município, polo, modo e motivo, e a lista distingue ausência esperada (ex.: ilha sem ligação terrestre) de ausência a investigar.
 3. **Given** que o operador altera `poles.yml` ou a versão da CAOP, **When** o relatório é gerado, **Then** ele aponta quais pares existentes ficaram desatualizados (origem ou destino mudou) e quais pares novos estão pendentes, sem alterar os resultados já gravados.
-4. **Given** qualquer saída gravada ou relatório, **When** auditados, **Then** ele traz a atribuição "Tempos de viagem: Google" e a referência ao risco aceito para os modos do Google, e **não** traz nenhum valor de chave.
+4. **Given** qualquer saída gravada ou relatório, **When** auditados, **Then** ele traz a atribuição "Tempos de viagem: Google" e a referência à decisão de uso e armazenamento para os modos do Google, e **não** traz nenhum valor de chave.
 
 ---
 
@@ -184,7 +184,7 @@ O operador consulta um relatório que mostra, por modo e por polo, quantos munic
 ## Assumptions
 
 - **A execução real do Google é uma etapa manual do autor**, fora do trabalho automatizado: exige chave própria, billing ativo e confirmação. O agente que implementar entrega a CLI, as fixtures, os testes e o roteiro de execução; **não** roda a coleta real nem pede a chave.
-- **O risco de termos de uso do Google foi aceito pelo autor em 2026-11-03** (ADR-002 D8; `.docs/fontes_de_dados.md`, "Risco aceito"). Mitigações: execução única de volume baixo, atribuição visível e a alternativa registrada de substituição (OpenRouteService para carro; GTFS da CP para comboio). Esta spec não reabre a decisão.
+- **Uso e armazenamento Google confirmados pelo autor em 2026-11-28**, com base no processo existente (ADR-002 D8). Esta decisão não deve ser reaberta como gate interno. Atribuição, proveniência, custo controlado e proteção de chaves permanecem.
 - A chave do Google, por ser do pipeline, segue a regra de ADR-003 e constitution I: `.env` local ou SSM, nunca versionada nem enviada ao navegador. Não se aplica BYOK do visitante a este cálculo, que é em lote.
 - **Pares estimados**: com os 7 polos iniciais, cerca de 5 polos consultados por município (estimativa do plano: ~1.404 pares, só carro, ≈ 1.404 elementos; a documentação antiga previa ~8 polos e ~5 mil elementos). O número exato, a tabela de preços e a cota gratuita vigentes são medidos no `sdd-plan` (constitution VII).
 - **Provedor e produto da API** (Distance Matrix legada ou Routes API `computeRouteMatrix`) são decisão do `sdd-plan`, com base na documentação atual do Google, em preço, cota, limite de elementos por requisição e suporte a `transit` [NEEDS CLARIFICATION: confirmar produto, preço e cota vigentes no momento do plano].
@@ -207,7 +207,7 @@ Esta spec foi escrita **sem entrevista com o autor**, a pedido dele, para entreg
 - Q: Quando o Google é consultado? → A: uma única vez, por CLI local, e só de novo se a lista de polos ou a CAOP mudar (`.docs/fontes_de_dados.md`).
 - Q: Quem herda a distância na freguesia? → A: decisão da camada de marts, fora desta spec; a freguesia herda do município com sinalização (`.docs/fontes_de_dados.md`; constitution III).
 - Q: O que acontece quando não há rota? → A: valor nulo com bandeira e motivo, nunca imputado (`.docs/fontes_de_dados.md`; constitution III).
-- Q: O risco de termos do Google foi aceito? → A: sim, em 2026-11-03, com mitigações e alternativa documentada (constitution IV).
+- Q: O uso Google e o armazenamento estão confirmados? → A: sim, ratificados pelo autor em 2026-11-28; não reabrir gate interno de licença/cache/persistência (constitution IV).
 - Q: A coleta real do Google roda neste trabalho? → A: não; é etapa manual do autor, com chave própria e confirmação (decisão de enquadramento desta spec, a confirmar).
 - Q: Quais são os polos iniciais? → A: só cidades (Lisboa e Porto) e aeroportos (LIS, OPO, FAO, FNC, PDL), 7 no total; o autor decidiu em 2026-11-21 (resolve o pendente da lista de polos). Faltam só as coordenadas dos aeroportos, conferidas antes da coleta real.
 - Pendente 2: produto, preço e cota vigentes do Google no momento do plano (Assumptions).

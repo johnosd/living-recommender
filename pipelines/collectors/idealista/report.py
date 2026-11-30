@@ -123,5 +123,79 @@ def write_report(listings, municipalities, summary, output_dir):
               "Dados individuais ficam privados em .data. Este relatório é local e descritivo; não atualiza publicação ou ranking.",
               (f"Reproduzir após importar o mesmo manifest: `uv run --locked python -m pipelines.cli.build_idealista "
               f"--local --snapshot-month {summary['snapshot_month']}`."), ""]
+    if summary.get("collection"):
+        states = summary["collection"]["states"]
+        lines += ["## Execução registrada", "", f"Itens por estado: {states}.",
+                  "Itens limitados continuam parciais; vazio comprovado refere-se somente à consulta executada.",
+                  f"Arquivos de backup excluídos: {len(summary['collection']['excluded_files'])}.",
+                  f"Divergências entre total declarado e obtido: {len(summary['collection'].get('count_discrepancies', []))}.",
+                  "A conclusão da fila não comprova cobertura integral do mercado.", ""]
     (output_dir / "report.md").write_text("\n".join(lines), encoding="utf-8")
     return statistics
+
+
+def write_reprocess_report(candidate, previous):
+    """Relatório agregado do conjunto; nenhum identificador/título de anúncio é serializado."""
+    from pathlib import Path
+
+    candidate, previous = Path(candidate), Path(previous)
+    reports = candidate / "lake/bronze/idealista_reports"
+    summary = json.loads((reports / "summary.json").read_text(encoding="utf-8"))
+
+    def coverage(root):
+        path = root / "lake/silver/idealista_listings/data.parquet"
+        if not path.exists():
+            return None
+        frame = pd.read_parquet(path)
+        return {"listings": len(frame), "municipalities": int(frame.dico.nunique()),
+                "with_municipality": int(frame.dico.notna().sum()), "with_parish": int(frame.dicofre.notna().sum())}
+
+    audit = pd.read_parquet(candidate / "lake/silver/idealista_territory_resolution/data.parquet")
+    decisions = [{"field": field, "status": status, "occurrences": int(count)}
+                 for (field, status), count in audit.groupby(["field", "status"]).size().items()]
+    quality = pd.read_parquet(candidate / "lake/gold/gold_data_quality/data.parquet")
+    quality = quality[quality.criterion_id.isin(["custo_aluguel_mediana", "custo_aluguel_m2"])]
+    own = pd.read_parquet(candidate / "lake/gold/gold_municipality_indicator/data.parquet")
+    own = own[(own.criterion_id == "custo_aluguel_mediana") & (own.variant == "ALL")]
+    origins = {str(key): int(count) for key, count in own.groupby(["origin", "origin_level"], dropna=False).size().items()}
+    normalization = pd.read_parquet(candidate / "lake/gold/gold_criteria_normalization/data.parquet")
+    normalization = normalization[normalization.criterion_id.isin(["custo_aluguel_mediana", "custo_aluguel_m2"])]
+    old_normalization = previous / "lake/gold/gold_criteria_normalization/data.parquet"
+    old = pd.read_parquet(old_normalization) if old_normalization.exists() else pd.DataFrame()
+    if "criterion_id" in old:
+        old = old[old.criterion_id.isin(["custo_aluguel_mediana", "custo_aluguel_m2"])]
+    data = {"snapshot_month": summary["snapshot_month"], "source_run_id": summary["source_run_id"],
+            "snapshot_sha256": summary["snapshot_sha256"], "records": summary["records"],
+            "unique_listings": summary["unique_listings"], "duplicates": summary["duplicate_occurrences"],
+            "conflicts": summary["conflicting_listings"], "collection": summary.get("collection"),
+            "before": coverage(previous), "after": coverage(candidate), "decisions_by_occurrence": decisions,
+            "municipal_rent_ALL_origins": origins,
+            "quality": json.loads(quality.to_json(orient="records")),
+            "normalization_before": json.loads(old.to_json(orient="records")),
+            "normalization_after": json.loads(normalization.to_json(orient="records"))}
+    (reports / "reprocess.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    lines = [f"# Idealista — reprocessamento {summary['snapshot_month']}", "",
+             f"Origem: `{summary['source_run_id']}`; fingerprint `{summary['snapshot_sha256']}`.", "",
+             (f"Ocorrências: {data['records']}; únicos: {data['unique_listings']}; repetições: {data['duplicates']}; "
+              f"IDs com conflitos: {data['conflicts']}."), "",
+             f"Cobertura anterior: {data['before']}.", f"Cobertura atual: {data['after']}.", "",
+             f"Origem da mediana municipal ALL: {origins}.", "",
+             "## Decisões territoriais por ocorrência", "", "| Campo | Situação | Ocorrências |",
+             "| --- | --- | ---: |"]
+    lines += [f"| {r['field']} | {r['status']} | {r['occurrences']} |" for r in decisions]
+    if data["collection"]:
+        lines += ["", f"Estados da coleta: {data['collection']['states']}.",
+                  ("Completude parcial declarada: itens limitados não são convertidos em completos; "
+                   "vazios são somente consultas comprovadamente vazias.")]
+        differences = data["collection"].get("count_discrepancies", [])
+        lines += [f"Divergências declarado/obtido: {len(differences)}; estado original preservado.", "",
+                  "| Concelho | Freguesia | Estado do coletor | Declarado | Obtido |", "| --- | --- | --- | ---: | ---: |"]
+        lines += [f"| {r['concelho']} | {r['freguesia'] or '—'} | {r['state']} | {r['declaredTotal']} | {r['obtained']} |"
+                  for r in differences]
+    lines += ["", ("A Gold conserva IQR 1,5 e mínimo de dez elegíveis; herança não conta como amostra própria. "
+               "O relatório descritivo report.md conserva sua metodologia sem remoção de outliers."),
+              ("Parâmetros e qualidade por critério constam em reprocess.json; novas amostras próprias podem mudar "
+               "a normalização. Diferenças de cobertura e seleção entre capturas não demonstram evolução do mercado."),
+              "Nenhum anúncio individual foi publicado. Piloto externo e reprocessamento local têm evidências separadas.", ""]
+    (reports / "reprocess.md").write_text("\n".join(lines), encoding="utf-8")
+    return data

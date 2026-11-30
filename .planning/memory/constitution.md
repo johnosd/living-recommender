@@ -1,7 +1,7 @@
 <!--
 Relatório de Impacto de Sincronização
-- Mudança de versão: (nenhuma) -> 1.0.0
-- Princípios modificados: nenhum (versão inicial)
+- Mudança de versão: 1.0.0 -> 1.0.1 (2026-11-28, esclarecimento solicitado pelo autor)
+- Princípios modificados: IV, esclarecimento do uso Google já confirmado, sem novo gate de persistência
 - Seções adicionadas: Princípios Fundamentais (I–VII), Restrições do Projeto, Fora do Escopo do MVP, Quality Gates, Governança
 - Seções removidas: nenhuma
 - Pendências: região AWS (gate G1); confirmação das fontes condicionais AIMA e SNS
@@ -38,7 +38,8 @@ Relatório de Impacto de Sincronização
 - Toda fonte DEVE estar registrada em `config/sources.yml`, com licença, método, frequência e responsável, antes de ter um coletor.
 - Coletores DEVEM enviar um User-Agent identificado, limitar a taxa de requisições, usar retry com backoff e respeitar os termos da fonte e o `robots.txt`.
 - A coleta do Idealista DEVE seguir o código de conduta (§3.4 do plano): manual, mensal, sem proxy, sem resolver captcha e parando ao primeiro bloqueio. Só agregados (mediana, P25–P75, n) DEVEM ser publicados.
-- Uma exceção a termos de uso só é admitida como **risco aceito registrado** (por exemplo, as distâncias do Google em `.docs/fontes_de_dados.md`), com mitigação e uma alternativa documentada.
+- Uma exceção a termos de uso só é admitida como **risco aceito registrado**, com mitigação e uma alternativa documentada.
+- O uso dos serviços Google e o armazenamento dos resultados já foram confirmados pelo autor, com base no processo existente (2026-11-28). Não criar novo gate de licença/cache/persistência para esses fluxos; manter custo controlado, chaves protegidas, proveniência, atribuição e validação dos dados.
 
 ### V. Bruto imutável e publicação atômica
 
@@ -113,4 +114,4 @@ redefinição incompatível de um princípio. Uma versão MINOR denota um novo
 princípio ou expansão material da governança. Uma versão PATCH denota
 esclarecimentos, correções ou mudanças de texto não semânticas.
 
-**Versão**: 1.0.0 | **Ratificada**: 2026-11-03 | **Última Emenda**: 2026-11-03
+**Versão**: 1.0.1 | **Ratificada**: 2026-11-03 | **Última Emenda**: 2026-11-28

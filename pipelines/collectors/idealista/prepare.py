@@ -1,5 +1,6 @@
 """Normalização e resolução territorial de snapshots manuais."""
 
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -21,6 +22,7 @@ BASE_COLUMNS = [
     "listing_id", "source_id", "snapshot_month", "dico", "dicofre", "locality_level", "locality_raw",
     "source_region", "parish_match_method", "asking_rent_eur", "area_m2", "bedrooms", "typology", "quality_flags",
     "source_subregion", "source_municipality", "source_parish",
+    "resolved_region", "region_match_method", "resolution_version", "enrichment_run_id",
     "source_run_id", "raw_key", "raw_sha256", "relative_path", "source_row", "collected_at_utc",
     "imported_at_utc", "processed_at_utc", "license_id", "attribution",
 ]
@@ -89,11 +91,11 @@ def _coverage(listings, municipalities, manifest):
 
 
 def prepare_snapshot(root, output_dir, *, snapshot_month, processed_at_utc,
-                     file_localities=None, parish_synonyms=None):
+                     file_localities=None, parish_synonyms=None, source_run_id=None, enrichment_path=None):
     """Verifica todo o lote antes de normalizar; só escreve na área candidata."""
     root, output_dir = Path(root), Path(output_dir)
     storage = LocalStorage(root)
-    manifest = latest_snapshot(storage, snapshot_month)
+    manifest = latest_snapshot(storage, snapshot_month, source_run_id=source_run_id)
     if manifest is None:
         raise IdealistaError(f"snapshot {snapshot_month} não importado; execute import_idealista_snapshot")
     silver = root / "lake" / "silver"
@@ -104,6 +106,20 @@ def prepare_snapshot(root, output_dir, *, snapshot_month, processed_at_utc,
     parishes = pd.read_parquet(silver / "dim_parish" / "data.parquet")
     resolver = TerritoryResolver(municipalities, parishes, file_localities=file_localities,
                                  parish_synonyms=parish_synonyms)
+    collection = manifest.get("collection")
+    if collection:
+        from pipelines.collectors.idealista.capture import (
+            record_discrepancies,
+            validate_record,
+        )
+        payload = storage.get(collection["raw_key"])
+        if hashlib.sha256(payload).hexdigest() != collection["sha256"] or len(payload) != collection["bytes"]:
+            raise IdealistaError("checksum do registro da coleta divergente")
+        record = json.loads(payload)
+        expected, states = validate_record(record, snapshot_month)
+        if states != collection["states"] or set(expected) != {e["relative_path"] for e in manifest["files"]}:
+            raise IdealistaError("registro e inventário divergentes")
+        collection = {**collection, "count_discrepancies": record_discrepancies(record)}
     inputs = []
     for entry in sorted(manifest["files"], key=lambda value: value["relative_path"]):
         path = storage.local_path(entry["key"])
@@ -119,13 +135,20 @@ def prepare_snapshot(root, output_dir, *, snapshot_month, processed_at_utc,
         territory = (resolver.resolve_file(entry["relative_path"])
                      if not rows or any("Município" not in row for row in rows) else None)
         inputs.append((entry, rows, territory))
-    records = []
+    records, proposals = [], []
     for entry, rows, territory in inputs:
         for index, row in enumerate(rows, 1):
+            resolution = (resolver.resolve_metadata(row) if "Município" in row
+                          else resolver.resolve_listing(territory, row.get("Titulo")))
+            if resolution.get("dico") and not resolution.get("dicofre"):
+                for proposal in resolver.propose_parishes(resolution["dico"], row.get("Freguesia") or row.get("Titulo")):
+                    proposals.append({"listing_id": str(row["id"]).strip(), "relative_path": entry["relative_path"],
+                                      "source_row": index, "dico": resolution["dico"], **proposal})
             records.append({
                 "listing_id": str(row["id"]).strip(), "source_id": "idealista", "snapshot_month": snapshot_month,
-                **(resolver.resolve_metadata(row) if "Município" in row
-                   else resolver.resolve_listing(territory, row.get("Titulo"))), **normalize_listing(row),
+                **resolution, **normalize_listing(row),
+                "resolved_region": resolution.get("source_region"), "region_match_method": "declared",
+                "resolution_version": "013-v1", "enrichment_run_id": None,
                 "source_subregion": row.get("Sub-região"), "source_municipality": row.get("Município"),
                 "source_parish": row.get("Freguesia"),
                 "source_run_id": manifest["run_id"], "raw_key": entry["key"], "raw_sha256": entry["sha256"],
@@ -133,8 +156,74 @@ def prepare_snapshot(root, output_dir, *, snapshot_month, processed_at_utc,
                 "imported_at_utc": manifest["imported_at_utc"], "processed_at_utc": processed_at_utc,
                 "license_id": manifest["license_id"], "attribution": manifest["attribution"],
             })
+    if enrichment_path is not None:
+        from pipelines.collectors.idealista.enrichment import fingerprint
+        from pipelines.collectors.idealista.transaction import digest_path
+        package = json.loads(Path(enrichment_path).read_text(encoding="utf-8"))
+        if (package.get("snapshot_sha256") != manifest["snapshot_sha256"]
+                or package.get("caop_sha256") != fingerprint(digest_path(silver / "dim_parish"))
+                or package.get("license_review") != "approved" or not package.get("approval_ref")
+                or not package.get("evaluation_sha256") or not package.get("policy_sha256")):
+            raise IdealistaError("enriquecimento não corresponde ao snapshot/CAOP ou gates não aprovados")
+        decisions = {}
+        for decision in package["decisions"]:
+            identity = decision.get("listing_id")
+            if (not identity or identity in decisions or decision.get("status") != "accepted"
+                    or decision.get("independent") is not True or not decision.get("reviewed_by")
+                    or not decision.get("evidence_ref") or decision.get("dico") not in resolver.municipalities
+                    or (decision.get("dicofre") and resolver.parishes.get(decision["dicofre"]) != decision["dico"])):
+                raise IdealistaError("decisão de enriquecimento inválida ou repetida")
+            decisions[identity] = decision
+        if set(decisions) - {row["listing_id"] for row in records}:
+            raise IdealistaError("enriquecimento contém anúncio fora do snapshot")
+        for row in records:
+            decision = decisions.get(row["listing_id"])
+            if not decision:
+                continue
+            for field in ("dico", "dicofre"):
+                value = decision.get(field)
+                if row.get(field) and value and row[field] != value:
+                    raise IdealistaError("enriquecimento contradiz território já comprovado")
+                if not row.get(field) and value:
+                    row[field] = value
+                    row["enrichment_run_id"] = package["pilot_id"]
+                    if field == "dico":
+                        row["locality_level"] = "municipio"
+                    if field == "dicofre":
+                        row["parish_match_method"] = "external_reviewed"
     occurrences = _typed(pd.DataFrame(records, columns=BASE_COLUMNS))
+    # Região ausente: apenas relação única já observada no mesmo concelho ou região autónoma comprovada.
+    observed = defaultdict(set)
+    for row in records:
+        if row["dico"] and row.get("source_municipality") and row.get("source_region"):
+            observed[row["dico"]].add(row["source_region"])
+    for index, row in occurrences.iterrows():
+        if pd.notna(row.resolved_region) and str(row.resolved_region).strip():
+            continue
+        if pd.isna(row.source_municipality) or not row.source_municipality:
+            continue
+        matches = observed.get(row.dico, set())
+        if len(matches) > 1:
+            raise IdealistaError("mais de uma região da fonte para o município")
+        region = next(iter(matches)) if matches else resolver.region_by_dico.get(row.dico)
+        if region:
+            occurrences.loc[index, ["resolved_region", "region_match_method"]] = [region, "caop_context_validated"]
     listings = _unique(occurrences)
+    audit = resolution_audit(occurrences, municipalities, manifest)
+    candidates = pd.DataFrame(proposals, columns=["listing_id", "relative_path", "source_row", "dico", "dicofre",
+                                                 "similarity", "status"])
+    if not candidates.empty:
+        for (relative, line), group in candidates.groupby(["relative_path", "source_row"]):
+            mask = (audit.relative_path.eq(relative) & audit.source_row.eq(line) & audit.field.eq("parish")
+                    & audit.accepted_code.isna())
+            audit.loc[mask, "status"] = "ambiguous" if len(group) > 1 else "candidate_unvalidated"
+            audit.loc[mask, "candidate_code"] = group.dicofre.iloc[0] if len(group) == 1 else None
+            audit.loc[mask, "reason"] = "similaridade_sem_validacao_independente"
+    for field, code in (("municipality", "dico"), ("parish", "dicofre")):
+        identities = listings.loc[listings.conflict_fields.str.split("|").map(lambda values, code=code: code in values),
+                                  "listing_id"]
+        mask = audit.listing_id.isin(identities) & audit.field.eq(field)
+        audit.loc[mask, ["accepted_code", "status", "reason"]] = [None, "conflicting", "ocorrencias_divergentes"]
     coverage = _coverage(listings, municipalities, manifest)
     summary = {"snapshot_month": snapshot_month, "source_run_id": manifest["run_id"],
                "snapshot_sha256": manifest["snapshot_sha256"], "raw_bytes": sum(entry["bytes"] for entry in manifest["files"]),
@@ -152,11 +241,48 @@ def prepare_snapshot(root, output_dir, *, snapshot_month, processed_at_utc,
                "missing_or_invalid_area": int(listings.area_m2.isna().sum()),
                "missing_or_invalid_typology": int(listings.typology.isna().sum()),
                "license_id": manifest["license_id"], "attribution": manifest["attribution"]}
+    summary["collection"] = collection
+    summary["resolution_statuses"] = {str(k): int(v) for k, v in audit.groupby("status").size().items()}
     output_dir.mkdir(parents=True, exist_ok=True)
     occurrences.to_parquet(output_dir / "occurrences.parquet", engine="pyarrow", index=False)
     listings.to_parquet(output_dir / "listings.parquet", engine="pyarrow", index=False)
+    audit.to_parquet(output_dir / "territory_resolution.parquet", index=False)
+    candidates.to_parquet(output_dir / "candidates.parquet", index=False)
     coverage.to_csv(output_dir / "coverage.csv", sep=";", index=False, encoding="utf-8-sig")
     listings[listings.duplicate_count > 0].to_csv(output_dir / "duplicates.csv", sep=";", index=False, encoding="utf-8-sig")
     (output_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_report(listings, municipalities, summary, output_dir)
     return summary
+
+
+def resolution_audit(occurrences, municipalities, manifest):
+    """Quatro decisões por ocorrência, sem alterar a evidência declarada."""
+    districts = municipalities.set_index("dico").get("district_or_island", pd.Series(dtype=str)).to_dict()
+    rows = []
+    for row in occurrences.to_dict("records"):
+        for field, declared, accepted, method in (
+            ("municipality", row["source_municipality"], row["dico"], "caop_context"),
+            ("parish", row["source_parish"], row["dicofre"], row["parish_match_method"]),
+            ("region", row["source_region"], row["resolved_region"], row["region_match_method"]),
+            ("district", row["source_subregion"], districts.get(row["dico"]), "caop_parent"),
+        ):
+            present = pd.notna(accepted) and str(accepted).strip() != ""
+            provided = pd.notna(declared) and str(declared).strip() != ""
+            recovered = method == "external_reviewed"
+            status = ("recovered_validated" if recovered or not provided else "declared_valid") if present else "missing"
+            rows.append({"source_run_id": manifest["run_id"], "snapshot_sha256": manifest["snapshot_sha256"],
+                         "relative_path": row["relative_path"], "source_row": row["source_row"],
+                         "listing_id": row["listing_id"], "field": field,
+                         "declared_value": str(declared) if provided else None,
+                         "candidate_code": None, "accepted_code": str(accepted) if present else None,
+                         "status": status, "method": method,
+                         "reason": "evidencia_territorial" if present else "sem_correspondencia_comprovada",
+                         "evidence_ref": f"{row['raw_key']}#row={row['source_row']}",
+                         "resolution_version": "013-v1", "enrichment_run_id": row["enrichment_run_id"]})
+    columns = ["source_run_id", "snapshot_sha256", "relative_path", "source_row", "listing_id", "field",
+               "declared_value", "candidate_code", "accepted_code", "status", "method", "reason", "evidence_ref",
+               "resolution_version", "enrichment_run_id"]
+    frame = pd.DataFrame(rows, columns=columns)
+    for column in columns:
+        frame[column] = frame[column].astype("Int64" if column == "source_row" else "string")
+    return frame

@@ -14,7 +14,7 @@ coleta real: as coordenadas dos aeroportos e o preço vigente do Google (ver Con
 
 O ADR-002 D8 (atualização de 2026-11-03) definiu três modos de mobilidade na v1: linha reta (haversine), carro e
 transporte público, com tempos do Google Distance Matrix calculados **uma única vez** e guardados, e polos
-fixos "Lisboa, Porto, Faro, aeroportos e sede de distrito". O autor aceitou o risco de termos de uso do Google
+fixos "Lisboa, Porto, Faro, aeroportos e sede de distrito". Uso e armazenamento Google confirmados pelo autor, ratificados em 2026-11-28
 (constitution IV).
 
 Ao planejar a spec 009 (`.sdd/specs/009-mobilidade-distancias/`), a pesquisa e o desenho mostraram:
@@ -50,8 +50,8 @@ Ao planejar a spec 009 (`.sdd/specs/009-mobilidade-distancias/`), a pesquisa e o
    `--execute --confirm-elements N`, teto por execução e `pricing_verified_on` preenchido. Custo estimado
    **US$ 0** (~1.404 elementos, dentro do teto gratuito mensal de 10.000), limite superior conservador **~US$ 7**,
    custo recorrente zero. Valores a confirmar na página oficial de preços antes da coleta.
-6. **Mantém-se o risco aceito** do ADR-002 sobre guardar tempos do Google, com atribuição "Tempos de viagem:
-   Google" em toda linha e a substituição documentada (OpenRouteService para carro; GTFS da CP para comboio).
+6. **Uso e armazenamento Google confirmados pelo autor** (2026-11-28), com atribuição "Tempos de viagem:
+   Google" em toda linha. OpenRouteService e GTFS da CP são alternativas técnicas, sem gate para substituir o Google.
    A chave segue o [ADR-003](ADR-003-byok-apis-externas.md) (pipeline: `.env` ou SSM).
 
 ## Alternativas Consideradas
@@ -83,7 +83,7 @@ Ao planejar a spec 009 (`.sdd/specs/009-mobilidade-distancias/`), a pesquisa e o
 
 ### Motor de rotas próprio (`r5py` + OSM + GTFS da CP) ou OpenRouteService
 
-- Sem termos de uso do Google.
+- Provedor alternativo independente do Google.
 - **Rejeitada para agora:** já era considerada complexa demais no ADR-002; permanece como substituição se o
   Google contestar ou se o projeto entrar na Fase B comercial.
 
@@ -105,7 +105,7 @@ Ao planejar a spec 009 (`.sdd/specs/009-mobilidade-distancias/`), a pesquisa e o
 - A API não devolve as coordenadas ajustadas à via; só as coordenadas pedidas ficam registradas.
 - Preço, faixa de cobrança do carro e coordenadas dos aeroportos **ainda não foram conferidos** em fonte oficial;
   a CLI recusa gastar sem `pricing_verified_on`.
-- O risco de termos de uso do Google continua aceito, não eliminado.
+- Uso e armazenamento Google são decisões já confirmadas pelo autor; não há novo gate de persistência.
 
 ### Caminho de Migração / Evolução Futura
 
@@ -113,5 +113,5 @@ Ao planejar a spec 009 (`.sdd/specs/009-mobilidade-distancias/`), a pesquisa e o
   rodar a CLI; só os pares de transporte são cobrados. Antes, confirmar a faixa de preço do `TRANSIT`.
 - **Ampliar os polos:** acrescentar sedes de distrito, capitais regionais ou aeroportos a `config/poles.yml`;
   só os pares novos são cobrados.
-- **Trocar de provedor:** se o Google contestar o uso, ou na Fase B comercial, substituir por OpenRouteService
+- **Trocar de provedor:** se o autor decidir trocar a implementação, substituir por OpenRouteService
   (carro) e GTFS da CP (comboio), mantendo o staging e o contrato do coletor.

@@ -55,8 +55,8 @@ Evidência de implementação: [catálogo](../../config/sources.yml),
 [modelos dbt](../../analytics/dbt/models) e
 [backlog das features](../../.planning/backlog.md).
 
-GADM, Natural Earth, geocodificação Google legada e scraper Selenium foram
-retirados pelo plano. Pordata 294, 445, 447, 582 e a planilha de proporção do
+GADM, Natural Earth e scraper Selenium foram retirados pelo plano. Google Geocoding
+foi posteriormente confirmado pelo autor para a feature 013 (2026-11-28), com armazenamento permitido no fluxo. Pordata 294, 445, 447, 582 e a planilha de proporção do
 poder de compra foram excluídos do escopo da spec 002. Não são pendências
 automáticas de migração. O 845 já foi adicionado posteriormente ao catálogo.
 

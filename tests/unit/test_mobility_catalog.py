@@ -24,7 +24,7 @@ def test_the_fixture_catalog_and_the_real_one_are_accepted():
 
 
 @pytest.mark.parametrize("field", ["publisher", "license_id", "attribution", "api_url", "key_env", "limits",
-                                   "max_elements_per_run", "pricing", "modes", "risk_accepted", "substitution"])
+                                   "max_elements_per_run", "pricing", "modes"])
 def test_a_missing_field_is_rejected(field):
     value = deepcopy(catalog())
     del value["sources"]["google_distances"][field]
@@ -67,3 +67,10 @@ def test_transit_needs_a_weekday_departure_with_a_timezone():
 def test_an_unknown_source_id_is_rejected():
     with pytest.raises(CatalogError, match="não cadastrada"):
         mobility_source({"sources": {}})
+
+
+def test_google_does_not_require_a_new_risk_acceptance_or_substitute_provider():
+    value = deepcopy(catalog())
+    for field in ("risk_accepted", "substitution", "usage_restriction"):
+        value["sources"]["google_distances"].pop(field, None)
+    assert mobility_source(value)["id"] == "google_distances"

@@ -94,7 +94,7 @@ def write_reports(candidate: Path, towns: list[dict], poles: list[dict], modes, 
     stale = stale.assign(name=stale["dico"].map(names))
     retired_frame = pd.DataFrame(retired or [], columns=["dico", "pole_id", "mode", "source_run_id"])
     retired_frame.insert(1, "name", retired_frame["dico"].map(names))
-    # US3-AC4: toda saída com tempos do Google leva a atribuição e a referência ao risco aceito.
+    # US3-AC4: manter atribuição Google e metadados disponíveis, sem gate de aceitação de risco.
     notice = {"attribution": source["attribution"], "usage_restriction": source.get("usage_restriction")}
     for name, frame in (("mobility_coverage.csv", coverage), ("mobility_no_route.csv", report),
                         ("mobility_pending.csv", pending), ("mobility_stale.csv", stale),

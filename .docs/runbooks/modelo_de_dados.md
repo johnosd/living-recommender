@@ -148,3 +148,12 @@ uv run --locked python -m pipelines.cli.dbt_docs_site --root .data --serve  # ge
 - Funciona sem lake e sem rede; sem lake, o catálogo do site fica vazio e só valem os dados do `schema.yml`.
 - O comando só escreve dentro de `--output` (padrão `.data/dbt-docs`); não toca `raw/`, `lake/` nem `.data/ci`.
 - Gere de novo depois de mudar um `schema.yml`.
+
+
+## Auditoria territorial do Idealista (013)
+
+A Silver `idealista_territory_resolution` registra uma decisão por ocorrência e campo, com valor declarado, código aceito/candidato, situação, método, motivo e referência privada à evidência. Apenas declared_valid e recovered_validated podem ter código aceito. Similaridade e ambiguidade não contam como cobertura resolvida. A tabela é privada; relatórios versionados contêm só agregados.
+
+O catálogo do coordenador é validado primeiro no candidato e depois reconstruído com caminhos definitivos, enquanto os backups ainda permitem desfazer a promoção. Não manter clientes abertos nessa janela. Depois de completed, suas views continuam funcionando após limpar o candidato; contagens em meta.tables correspondem à reconstrução, não ao catálogo anterior.
+
+Na prova real `013-real-20261128T1731` (2026-11-28), as 36 tabelas foram consultadas após a remoção do candidato, com contagens iguais a `meta.tables`. `silver.idealista_listings` contém 23.062 linhas, todas com concelho e região efetiva, e 20.560 com freguesia. A auditoria separa 13 ambiguidades, 346 candidatos sem validação e 2.143 ausências de freguesia. Detalhes somente agregados no [relatório](../reports/idealista-2026-11-013.md).

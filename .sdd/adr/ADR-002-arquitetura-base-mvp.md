@@ -82,7 +82,7 @@ React com exportação estática, mapas com MapLibre GL, i18n PT-BR + EN, sem co
   continua valendo no que não for contrariado. Ver [ADR-004](ADR-004-mobilidade-linha-reta-e-carro.md) para o
   raciocínio completo.
 
-  **Atualização (2026-11-03):** a mobilidade tem três modos selecionáveis na v1: linha reta (haversine), carro e transporte público. Os tempos de carro e de transporte vêm do Google Distance Matrix, **calculados uma única vez** por uma CLI local e guardados em `raw/`. O autor aceitou o risco de termos de uso do Google, porque a alternativa com motor de rotas próprio (`r5py` + OSM + GTFS da CP) foi considerada complexa demais. Ela fica registrada como substituição caso o Google conteste ou o projeto entre na Fase B comercial. O Google Places entra como enriquecimento **online** no navegador, sob demanda e sem gravar resultados. O clima usa o Open-Meteo como fonte principal e o WWO como fallback. Detalhes em `.docs/fontes_de_dados.md` §3.3.
+  **Atualização (2026-11-28, confirmada pelo autor):** uso dos serviços Google e armazenamento dos resultados permitidos, reaproveitando o processo existente. Mobilidade usa Routes API conforme ADR-004; Google Geocoding atende o enriquecimento do Idealista na feature 013. Google Places atende consultas interativas. Não reabrir gates internos de licença/cache/persistência para esses fluxos. Manter atribuição, proveniência, limites financeiros e proteção de chaves. OpenRouteService/GTFS permanecem alternativas técnicas por decisão futura do autor. O clima usa Open-Meteo como fonte principal e WWO como fallback.
 
 ### D9. Plataforma, repositório e segurança
 

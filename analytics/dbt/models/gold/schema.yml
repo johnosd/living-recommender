@@ -88,7 +88,7 @@ models:
         description: 'Atribuição exigida pela fonte (no carro, "Tempos de viagem: Google").'
         data_type: varchar
       - name: usage_restriction
-        description: Restrição de uso da fonte (Google, Open-Meteo, Idealista); nula quando não há.
+        description: Condições de uso da fonte; nulas quando não há. Uso e armazenamento Google confirmados pelo autor.
         data_type: varchar
       - name: is_stale
         description: Só mobilidade; verdadeiro quando o par foi calculado com uma configuração que já não vale.
@@ -923,7 +923,7 @@ models:
     columns:
       - name: source_region
         description: >-
-          Região do Idealista (não é a NUTS II).
+          Região efetiva validada na hierarquia do Idealista (não é a NUTS II); o declarado permanece na Silver.
         data_type: varchar
         data_tests:
           - not_null
