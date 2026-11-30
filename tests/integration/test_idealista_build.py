@@ -118,3 +118,13 @@ def test_territorial_audit_has_one_decision_per_occurrence_and_field(built):
     assert len(frame) == result["records"] * 4
     assert not frame.duplicated(["source_run_id", "relative_path", "source_row", "field"]).any()
     assert frame.loc[frame.accepted_code.notna(), "status"].isin(["declared_valid", "recovered_validated"]).all()
+
+
+def test_standalone_ci_fixture_builds_every_idealista_model(tmp_path):
+    root = tmp_path / "ci"
+    seed(root)
+    module._run_dbt(root, root / "lake/silver")
+    audit = pd.read_parquet(root / "lake/silver/idealista_territory_resolution/data.parquet")
+    assert len(audit) == 20
+    results = json.loads((root / "dbt-target/run_results.json").read_text(encoding="utf-8"))["results"]
+    assert results and all(result["status"] in {"success", "pass"} for result in results)

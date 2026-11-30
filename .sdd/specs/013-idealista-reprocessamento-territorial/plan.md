@@ -142,7 +142,7 @@ Custos e gates do piloto: ver `research.md` R4/R5 e `logic/piloto.md`; nenhuma c
 | Polish local | 909 testes completos e 32 focados após a otimização final de I/O verdes; Ruff, model_docs, 13 travas, novo rebuild real e catálogo conferidos. |
 | US4 | Piloto concluído e estratégia não adotada pelo autor por ganho insuficiente. Quatro atribuições históricas preservadas; 2.498 ausências de freguesia aceitas explicitamente. Novas consultas encerradas, política disabled/no_budget/teto vazio. Histórico: 100 consultas/104 tentativas, reserva US$ 0,832, faturamento desconhecido. |
 | Resultado vigente | 013-google-20261128T2155 completed: 23.062 anúncios com concelho e 20.564 com freguesia validada, 2.498 sem aceite de freguesia. 15 caminhos, 3.040 arquivos protegidos, 381 de origem e 36 tabelas do catálogo conferidos; candidato removido. |
-| Entrega | Em Execução; CI remoto/scan do PR aguardam fluxo Git autorizado. Nenhum commit/push/publicação realizado. |
+| Entrega | PR 16 aberta com autorização do autor, sobre a feature 012. Scan remoto aprovado; primeiro run aprovou 906 testes/3 skips e falhou no preparo da fixture standalone dbt. T050 corrigida e verificada localmente; repetir CI antes de fechar o release. |
 
 ## Riscos e Decisões
 
@@ -168,6 +168,7 @@ Custos e gates do piloto: ver `research.md` R4/R5 e `logic/piloto.md`; nenhuma c
 | R-013 | REQUEST_DENIED por habilitação técnica; tentativas antigas não podem desaparecer na correção | Bloqueio real da API e reinício indevido do orçamento | Resolvido: autor confirmou cv2000-0/autorizou habilitação; após propagação 013-google-pilot-propagated concluiu 100 respostas. Preservados dois episódios de duas recusas; tetos residuais 118/US$ 0,984 e 116/US$ 0,968. Total 104/120 e reserva US$ 0,832/US$ 1, sem trocar chave/restrições. |
 | R-014 | Exportação listava todo o lake para cada resposta, ampliada pelos temporários dos testes | Exportação muito lenta após terminar as consultas | Resolvido em T048: verificar existência por caminho confinado, preservar comparação imutável de bytes. Interrupção controlada da exportação e reentrada pelo mesmo cache/ledger concluíram sem novas chamadas; 100 hashes/manifest conferidos e regressão específica verde. |
 | R-015 | Investimento externo traz ganho pequeno no nível de freguesia | Custo e complexidade sem benefício proporcional | Decisão do autor após o piloto: não adotar estratégia nem ampliar consultas; aceitar 2.498 ausências (10,83%), manter quatro correspondências já validadas e 100% dos anúncios com concelho. T049 fecha orçamento ativo e registra limites, sem remover dados/evidências ou criar bloqueio ao Google. |
+| R-016 | Fixture standalone do CI não preparava o diretório do novo Parquet territorial | dbt do CI falha apesar de builder real e suíte Python aprovados | Resolvido em T050: criar o diretório na fixture e testar a sequência independente seed + dbt, com auditoria e todos os 36 resultados aprovados; sem enfraquecer modelos, testes ou contratos. |
 
 ## Execution Notes
 
@@ -192,12 +193,14 @@ Custos e gates do piloto: ver `research.md` R4/R5 e `logic/piloto.md`; nenhuma c
 | 2026-11-28 | US4 — correção técnica autorizada | Autor confirmou cv2000-0 e autorizou habilitar Geocoding. Serviço habilitado/conferido sem alterar chave/restrições. Retomada identificada 013-google-pilot-enabled, mesma amostra, 118 tentativas/US$ 0,984 residuais após duas falhas anteriores preservadas. | Acompanhar execução, avaliação territorial e regressão completa; não converter estimativa em custo faturado. |
 | 2026-11-28 | US4/Polish — conclusão local | Após propagação, 100 consultas válidas em 013-google-pilot-propagated; quatro atribuições validadas por INE/CAOP incorporadas em 013-google-20261128T2155 completed. 20.564 freguesias, 2.498 ausentes; 104 tentativas totais e reserva US$ 0,832. 909 testes e 32 focados finais verdes; preservação/catálogo/relatórios verificados. | Somente entrega Git/CI remoto/scan depende de autorização própria. Faturamento efetivo permanece desconhecido, sem inventar gratuidade ou precisão de imóvel. |
 | 2026-11-28 | US4 — decisão de não adoção | Autor encerrou consultas externas pelo baixo ganho e aceitou ausências de freguesia. Política disabled/no_budget/teto vazio; quatro decisões validadas preservadas, 15 caminhos promovidos sem alteração e zero chamadas nesta etapa. Documentação e memória registram a decisão de produto. | Somente entrega Git/CI remoto/scan depende de autorização própria; não reabrir piloto por inferência. |
+| 2026-11-30 | Entrega/Convergence — T050 | Branch/commit/push/PR 16 autorizados. Gitleaks local e remoto aprovados; CI passou 906 testes/3 skips e expôs diretório ausente na fixture standalone dbt. Correção mínima na fixture e regressão: 12 testes focados e 36/36 resultados dbt aprovados, contratos intactos. | Repetir gate remoto antes de encerrar entrega/convergência; lake e política externa preservados. |
 
-**PRÓXIMO**: Execução local concluída com cobertura de freguesia aceita pelo autor. Enriquecimento externo encerrado e sem orçamento ativo; não ampliar consultas, trocar provedor ou preencher ausências. Entrega Git/PR/CI/scan condicionada à autorização própria. Reproduzir offline com 013-google-pilot-propagated/accepted.json para preservar as quatro decisões históricas.
+**PRÓXIMO**: Repetir CI da PR 16 após T050; finalizar checklist e convergência somente com qualidade/scan aprovados. Enriquecimento externo encerrado; nenhuma nova consulta/gasto. Reproduzir dados offline com 013-google-pilot-propagated/accepted.json para preservar as quatro decisões históricas.
 
 ## Arquivos Principais
 
 - `tasks.md` e `quickstart.md`: comandos executados e gates pendentes.
+- `tests/fixtures/idealista/ci_seed.py` e `tests/integration/test_idealista_build.py`: caminho standalone do CI coberto em T050.
 - `.docs/reports/idealista-2026-11-013.md` e JSON/CSV associados: resultado agregado real.
 - `pipelines/collectors/idealista/reprocess.py`: coordenação, preservação e recuperação.
 - `pipelines/collectors/idealista/enrichment.py` e `config/idealista_enrichment.yml`: reserva financeira cumulativa e teto único aprovado; configuração versionável disabled.

@@ -42,7 +42,7 @@ update-bug-status.ps1.
 | 010-visibilidade-modelo-dados | Visibilidade do modelo de dados — dicionário, diagrama ER, catálogo DuckDB único e dbt docs | Convergida | 42/42 tasks | 2026-11-24 |
 | 011-marts-indicadores-catalogo | Marts de indicadores e criteria_catalog versionado | Convergida | 58/58 tasks | 2026-11-24 |
 | 012-aluguel-distrito-regiao | Aluguel por distrito e por região na Gold, com herança marcada | Convergida | 43/43 tasks | 2026-11-26 |
-| 013-idealista-reprocessamento-territorial | Idealista por concelho — revisão territorial e reprocessamento local | Em Execução | 59/60 tasks | 2026-11-28 |
+| 013-idealista-reprocessamento-territorial | Idealista por concelho — revisão territorial e reprocessamento local | Em Execução | 60/61 tasks | 2026-11-30 |
 
 ## Melhorias Ad-hoc
 

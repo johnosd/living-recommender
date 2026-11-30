@@ -258,3 +258,15 @@ Fase 1 → US1 → US2 → US3 → US4 → Polish. US2 pode ser validada com sna
 ## Implementation Strategy
 
 MVP: US1 entrega captura e diagnóstico; US2 entrega os resultados finais locais. US3 melhora resolução sem rede; US4 mede o serviço e mantém limites explícitos. Só `sdd-execute` registra fases, progresso e evidência de implementação. Git/PR dependem de autorização própria; nada neste plano autoriza commit, push ou publicação.
+
+## Phase 7: Convergence
+
+- [x] T050 Corrigir C-002 (origem: T041, SC-003, Constitution Quality Gate 3): preparar na fixture standalone do CI o diretório de saída de `idealista_territory_resolution`; reproduzir a sequência seed + dbt da workflow em raiz isolada e validar todos os modelos/testes Idealista, sem remover ou ignorar a auditoria territorial.
+
+**Registro da Fase**
+- Status: Concluída localmente; aguardando repetição do gate remoto.
+- Evidência: run remoto 46432034615 aprovou Ruff, 906 testes Python (3 skips de plataforma) e documentação; falhou no dbt standalone porque o diretório do novo Parquet não foi criado pela fixture. Scan de segredos aprovado.
+- Feito: a fixture cria o diretório de exportação da auditoria; regressão executa seed e build dbt standalone, exige 20 decisões e nenhum resultado ignorado/falho. Nenhum código de produção ou contrato/helper alterado.
+- Contrato: `uv run --locked python -m pytest tests/integration/test_idealista_build.py tests/contracts/test_idealista_reprocess_contract.py -q --tb=short --basetemp .data/tmp/013-ci-fixture-fix` → 12 passed em 38,15 s, incluindo 5/5 contratos; `check-contract-tests.ps1 -Slug 013-idealista-reprocessamento-territorial` → trava íntegra. Ruff geral aprovado.
+- Testes executados: sequência CLI seed + dbt da workflow em `.data/ci-idealista-013-fix-v2`, target/log isolados, com 36/36 resultados aprovados. Antes da correção, mesma falha remota reproduzida em `.data/ci-idealista-013-fix`; não reutilizar run fixture imutável. Prova privada `013-ci-fixture-dbt.log`.
+- Pendências: gate remoto do checklist de release.
