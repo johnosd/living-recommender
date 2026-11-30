@@ -52,6 +52,8 @@ def _placed(listings: pd.DataFrame, municipalities: pd.DataFrame) -> pd.DataFram
         raise AreaError(f"distrito da fonte sem par na CAOP: {', '.join(unknown)} (ilha nova: acrescente em "
                         f"analytics/dbt/seeds/{ISLAND_SEED})")
     region = _text(current["source_region"])
+    if "resolved_region" in current.columns:
+        region = _text(current["resolved_region"]).combine_first(region)
     region = region.where(region.notna(), district.map(_autonomous_regions(municipalities)))
     return current.assign(district_or_island=district, source_region=region)
 

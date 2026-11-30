@@ -9,8 +9,8 @@ from pipelines.collectors._shared.catalog import CatalogError
 SOURCE_ID = "google_distances"
 FIELD_MASK = "originIndex,destinationIndex,status,condition,distanceMeters,duration"
 REQUIRED_FIELDS = (
-    "publisher", "responsible_party", "license_id", "usage_restriction", "attribution", "risk_accepted",
-    "substitution", "collection_method", "frequency", "territorial_level", "api_url", "key_env",
+    "publisher", "responsible_party", "license_id", "attribution",
+    "collection_method", "frequency", "territorial_level", "api_url", "key_env",
     "reference_period", "limits", "max_elements_per_run", "pricing", "modes",
 )
 TRAVEL_MODES = {"driving": "DRIVE", "transit": "TRANSIT"}

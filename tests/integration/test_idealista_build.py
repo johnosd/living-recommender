@@ -38,6 +38,8 @@ def test_dbt_build_and_reports_match_the_manual_snapshot(built):
     assert len(frame) == 4 and frame.index.is_unique
     assert frame.loc["101", "asking_rent_eur"] == 1200 and frame.loc["101", "duplicate_count"] == 1
     assert frame.loc["103", "dicofre"] == "110601"
+
+
     assert pd.isna(frame.loc["104", "dico"]) and frame.loc["104", "locality_level"] == "regiao"
     assert frame["collected_at_utc"].isna().all()
     assert len(pd.read_parquet(root / OUTPUTS[0])) == 5
@@ -108,3 +110,21 @@ def test_an_empty_snapshot_is_reported_as_zero_without_phantom_listings(tmp_path
     assert len(statistics["municipality_stats"]) == result["municipalities_expected"]
     assert all(row["n_listings"] == row["n_eligible"] == 0 and row["median_eur"] is None
                for row in statistics["municipality_stats"])
+
+
+def test_territorial_audit_has_one_decision_per_occurrence_and_field(built):
+    root, result = built
+    frame = pd.read_parquet(root / "lake/silver/idealista_territory_resolution/data.parquet")
+    assert len(frame) == result["records"] * 4
+    assert not frame.duplicated(["source_run_id", "relative_path", "source_row", "field"]).any()
+    assert frame.loc[frame.accepted_code.notna(), "status"].isin(["declared_valid", "recovered_validated"]).all()
+
+
+def test_standalone_ci_fixture_builds_every_idealista_model(tmp_path):
+    root = tmp_path / "ci"
+    seed(root)
+    module._run_dbt(root, root / "lake/silver")
+    audit = pd.read_parquet(root / "lake/silver/idealista_territory_resolution/data.parquet")
+    assert len(audit) == 20
+    results = json.loads((root / "dbt-target/run_results.json").read_text(encoding="utf-8"))["results"]
+    assert results and all(result["status"] in {"success", "pass"} for result in results)

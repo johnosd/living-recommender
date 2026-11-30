@@ -58,6 +58,18 @@ models:
           Alertas de qualidade separados por `|` (`missing_or_invalid_price`, `missing_or_invalid_area`,
           `missing_or_invalid_typology`); vazio quando não há.
         data_type: varchar
+      - name: resolved_region
+        description: Região efetiva validada, sem alterar o declarado em source_region.
+        data_type: varchar
+      - name: region_match_method
+        description: Método e evidência da resolução da região efetiva.
+        data_type: varchar
+      - name: resolution_version
+        description: Versão identificável das regras de resolução territorial.
+        data_type: varchar
+      - name: enrichment_run_id
+        description: Execução de enriquecimento validado, quando aplicável; nulo nos demais casos.
+        data_type: varchar
       - name: source_subregion
         description: Sub-região informada no arquivo (campo `Sub-região`); nulo quando ausente.
         data_type: varchar
@@ -184,6 +196,18 @@ models:
           Alertas de qualidade separados por `|` (`missing_or_invalid_price`, `missing_or_invalid_area`,
           `missing_or_invalid_typology`); vazio quando não há.
         data_type: varchar
+      - name: resolved_region
+        description: Região efetiva validada, sem alterar o declarado em source_region.
+        data_type: varchar
+      - name: region_match_method
+        description: Método e evidência da resolução da região efetiva.
+        data_type: varchar
+      - name: resolution_version
+        description: Versão identificável das regras de resolução territorial.
+        data_type: varchar
+      - name: enrichment_run_id
+        description: Execução de enriquecimento validado, quando aplicável; nulo nos demais casos.
+        data_type: varchar
       - name: source_subregion
         description: Sub-região informada no arquivo (campo `Sub-região`); nulo quando ausente.
         data_type: varchar
@@ -241,3 +265,84 @@ models:
           Campos que divergem entre as ocorrências, separados por `|` (entre `asking_rent_eur`, `area_m2`,
           `bedrooms`, `dico` e `dicofre`); vazio sem conflito.
         data_type: varchar
+
+  - name: idealista_territory_resolution
+    description: Decisão territorial por ocorrência e campo; candidatos não contam como
+      cobertura resolvida.
+    meta:
+      source_ids:
+      - idealista
+      - caop
+    columns:
+    - name: source_run_id
+      description: Execução de origem do snapshot.
+      data_type: varchar
+      data_tests:
+      - not_null
+    - name: snapshot_sha256
+      description: Fingerprint do snapshot selecionado.
+      data_type: varchar
+    - name: relative_path
+      description: Caminho relativo do arquivo bruto.
+      data_type: varchar
+      data_tests:
+      - not_null
+    - name: source_row
+      description: Linha do anúncio no arquivo.
+      data_type: bigint
+      data_tests:
+      - not_null
+    - name: listing_id
+      description: Identidade privada do anúncio na fonte.
+      data_type: varchar
+      data_tests:
+      - not_null
+    - name: field
+      description: Campo territorial avaliado.
+      data_type: varchar
+      data_tests:
+      - not_null
+    - name: declared_value
+      description: Valor declarado na captura, preservado.
+      data_type: varchar
+    - name: candidate_code
+      description: Candidato sem aceitação, quando houver.
+      data_type: varchar
+    - name: accepted_code
+      description: Código ou nome territorial aceito apenas após validação.
+      data_type: varchar
+    - name: status
+      description: Situação da decisão territorial.
+      data_type: varchar
+      data_tests:
+      - not_null
+      - accepted_values:
+          arguments:
+            values:
+            - declared_valid
+            - recovered_validated
+            - missing
+            - candidate_unvalidated
+            - ambiguous
+            - conflicting
+    - name: method
+      description: Método verificável da decisão.
+      data_type: varchar
+      data_tests:
+      - not_null
+    - name: reason
+      description: Motivo da decisão ou ausência.
+      data_type: varchar
+      data_tests:
+      - not_null
+    - name: evidence_ref
+      description: Referência privada à evidência utilizada.
+      data_type: varchar
+    - name: resolution_version
+      description: Versão das regras.
+      data_type: varchar
+      data_tests:
+      - not_null
+    - name: enrichment_run_id
+      description: Execução externa validada quando usada.
+      data_type: varchar

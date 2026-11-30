@@ -118,7 +118,9 @@ def load_catalog(path: str | Path = DEFAULT_CATALOG) -> dict:
     if not isinstance(catalog, dict) or not isinstance(catalog.get("sources"), dict):
         raise CatalogError("catálogo deve conter o mapa sources")
     for source_id, source in catalog["sources"].items():
-        if source_id == "wikipedia":
+        if source_id in {"opencage", "google_geocoding"}:
+            get_geocoding_source(catalog, source_id)
+        elif source_id == "wikipedia":
             from pipelines.collectors.wikipedia.catalog import wikipedia_source
 
             wikipedia_source(catalog)
@@ -135,6 +137,21 @@ def load_catalog(path: str | Path = DEFAULT_CATALOG) -> dict:
         else:
             get_source(catalog, source_id)
     return catalog
+
+
+def get_geocoding_source(catalog, source_id="opencage"):
+    """Fonte declarada do piloto; cadastro não habilita rede ou orçamento."""
+    endpoints = {"opencage": "https://api.opencagedata.com/geocode/v1/json",
+                 "google_geocoding": "https://maps.googleapis.com/maps/api/geocode/json"}
+    source = catalog.get("sources", {}).get(source_id)
+    required = ("id", "publisher", "responsible_party", "license_id", "attribution", "collection_method",
+                "frequency", "territorial_level", "reference_period", "version", "endpoint")
+    if not isinstance(source, dict) or any(not source.get(key) for key in required):
+        raise CatalogError(f"fonte {source_id} ausente ou incompleta")
+    if (source_id not in endpoints or source["id"] != source_id or source["collection_method"] != "geocoding_api"
+            or source["endpoint"] != endpoints[source_id]):
+        raise CatalogError(f"fonte {source_id} inválida")
+    return source
 
 
 def get_manual_snapshot_source(catalog: dict, source_id: str = "idealista") -> dict:

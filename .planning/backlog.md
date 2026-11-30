@@ -6,8 +6,6 @@ update-bug-status.ps1.
 
 ## Ideias Futuras
 
-- **2026-11-17 — Enriquecimento geográfico posterior dos anúncios Idealista:** recuperar município/freguesia combinando nomes e contexto territorial com a CAOP; geocodificar endereços parciais dos títulos quando necessário, preservando proveniência e precisão. A exploração encontrou 2.792 candidatos municipais únicos entre 6.371 anúncios regionais, ainda sem validação ou promoção ao lake. Próximo passo: definir um piloto de 100 anúncios para medir acurácia, ganho de cobertura e custo; escolher provedor e verificar licença/persistência (OpenCage como candidato; Google condicionado ao enquadramento contratual; não depender do Nominatim público para lotes recorrentes). Provedor, orçamento e implementação permanecem pendentes de decisão. [Avaliação e diagnóstico](../.sdd/assessments/enriquecimento-geogrfico-posterior-dos-anncios-idealista/explora.md).
-
 - **2026-11-24 — Catálogo de critérios: pendências da spec 011 (antes da Fase 4):**
   - *Sede de distrito (R-002):* `distancia_sede_distrito_km` está `fonte_pendente` porque `config/poles.yml` não tem polos `sede_distrito`. Criar esses polos e recoletar (spec 009, só linha reta ou também carro) torna o critério disponível sem código novo.
   - *Pesos e faixas (R-003):* os pesos internos, as direções e as faixas das opções (temperatura: fresco/ameno/quente; porte: vila/cidade média/grande centro) em `config/criteria.yml` são provisórios. O autor deve revisá-los antes do ranker. Cada mudança gera uma `catalog_version` nova.
@@ -18,7 +16,7 @@ update-bug-status.ps1.
   - *Mediana na freguesia (R-007):* segue a pergunta A1 da 011.
 - **2026-11-24 — Fases 0 e 1 pendentes (execução no S3):** a Fase 3 virou a spec 011, com `dbt build` verde só no lake local. A execução no S3 depende da Fase 1 (Terraform, S3/ECR, PoC MWAA Serverless), que não tem sinal no repositório. Da Fase 0, falta confirmar a rotação de segredos e a limpeza do histórico do Git. O checklist do plano (§16) está desatualizado: nem a Fase 2, já feita, está marcada.
 - **2026-11-22 — Mobilidade: pendências pós-coleta (não bloqueiam a Fase 3):**
-  - Os marts devem usar `stg_municipality_pole_distance` com a atribuição "Tempos de viagem: Google" e o risco aceito de termos de uso (ADR-002 D8, ADR-004); a linha reta (`source_id` `caop`) não tem essa restrição.
+  - Os marts devem usar `stg_municipality_pole_distance` com a atribuição "Tempos de viagem: Google" e a proveniência (ADR-002 D8, ADR-004); uso e armazenamento Google confirmados pelo autor em 2026-11-28.
   - Conferir a coleta com um par conhecido no Google Maps (Lisboa→Porto: 317,5 km e 181 min no staging, a partir dos centros dos municípios).
   - Coordenadas de OPO, FAO, FNC e PDL seguem aproximadas (erro ~1 km, risco aceito pelo autor em 2026-11-22). Corrigi-las deixa os pares do polo `stale` e custa uma recoleta (~200 elementos por polo).
   - A chave `GOOGLE_CV20_API_KEY` foi mantida, de uso exclusivo deste projeto (decisão do autor). Revisar a restrição de API da chave antes de qualquer uso novo.
@@ -44,6 +42,7 @@ update-bug-status.ps1.
 | 010-visibilidade-modelo-dados | Visibilidade do modelo de dados — dicionário, diagrama ER, catálogo DuckDB único e dbt docs | Convergida | 42/42 tasks | 2026-11-24 |
 | 011-marts-indicadores-catalogo | Marts de indicadores e criteria_catalog versionado | Convergida | 58/58 tasks | 2026-11-24 |
 | 012-aluguel-distrito-regiao | Aluguel por distrito e por região na Gold, com herança marcada | Convergida | 43/43 tasks | 2026-11-26 |
+| 013-idealista-reprocessamento-territorial | Idealista por concelho — revisão territorial e reprocessamento local | Convergida | 61/61 tasks | 2026-11-30 |
 
 ## Melhorias Ad-hoc
 

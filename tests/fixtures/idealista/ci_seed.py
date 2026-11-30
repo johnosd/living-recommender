@@ -49,7 +49,8 @@ def seed(root: Path, *, prepare=True):
                                snapshot_month="2025-08", run_id="fixture", imported_at_utc=NOW)
     if prepare:
         prepare_snapshot(root, root / "prepared", snapshot_month="2025-08", processed_at_utc=NOW)
-        for relative in ("lake/bronze/idealista_occurrences", "lake/silver/idealista_listings"):
+        for relative in ("lake/bronze/idealista_occurrences", "lake/silver/idealista_listings",
+                         "lake/silver/idealista_territory_resolution"):
             (root / relative).mkdir(parents=True, exist_ok=True)
     return manifest
 

@@ -37,6 +37,7 @@ OBSERVATION_COLUMNS = ["source_id", "dataset_id", "dico", "period", "filter_1", 
 CLIMATE_COLUMNS = ["source_id", "dico", "variable", "date", "value", "window_start", "window_end", "license_id",
                    "attribution", "usage_restriction"]
 LISTING_COLUMNS = ["listing_id", "source_id", "snapshot_month", "dico", "dicofre", "locality_level", "source_region",
+                   "resolved_region", "region_match_method", "resolution_version", "enrichment_run_id",
                    "source_subregion", "asking_rent_eur", "area_m2", "typology", "license_id", "attribution"]
 MUNICIPALITY_COLUMNS = ["dico", "official_name", "district_or_island", "autonomous_region", "area_km2"]
 

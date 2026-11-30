@@ -52,17 +52,21 @@ def read_rows(path: Path) -> list[dict]:
     return rows
 
 
-def snapshot_fingerprint(entries: list[dict]) -> str:
+def snapshot_fingerprint(entries: list[dict], collection: dict | None = None) -> str:
     files = sorted(entries, key=lambda entry: entry["relative_path"])
-    return hashlib.sha256(encode_manifest(
+    digest = hashlib.sha256(encode_manifest(
         [{k: entry[k] for k in ("relative_path", "sha256", "bytes")} for entry in files]
     )).hexdigest()
+    if collection is None:
+        return digest
+    return hashlib.sha256(encode_manifest({"files_sha256": digest, "collection_sha256": collection["sha256"]})).hexdigest()
 
 
 def validate_snapshot_manifest(manifest: dict) -> None:
     """Confere consistência do inventário inteiro, inclusive remoção ou repetição de arquivos."""
     try:
-        if manifest["schema_version"] != 1 or manifest["source_id"] != "idealista" or manifest["status"] != "changed":
+        if (type(manifest["schema_version"]) is not int or manifest["schema_version"] not in (1, 2)
+                or manifest["source_id"] != "idealista" or manifest["status"] != "changed"):
             raise ValueError("tipo/versão inválidos")
         month = validate_month(manifest["snapshot_month"])
         run = manifest["run_id"]
@@ -74,7 +78,7 @@ def validate_snapshot_manifest(manifest: dict) -> None:
         if manifest["reference_period"] != month or manifest["source_run_id"] != run:
             raise ValueError("período/run divergente")
         files = manifest["files"]
-        if not isinstance(files, list) or not files:
+        if not isinstance(files, list) or (not files and manifest["schema_version"] == 1):
             raise ValueError("inventário vazio")
         paths = set()
         for entry in files:
@@ -90,14 +94,21 @@ def validate_snapshot_manifest(manifest: dict) -> None:
                 raise ValueError("tamanho inválido")
             if type(entry["records"]) is not int or entry["records"] < 0:
                 raise ValueError("contagem inválida")
+        collection = manifest.get("collection") if manifest["schema_version"] == 2 else None
+        if (manifest["schema_version"] == 2
+                and (not isinstance(collection, dict) or collection["raw_key"] !=
+                    f"raw/source=idealista/snapshot={month}/run_id={run}/_collection_record.json"
+                    or not re.fullmatch(r"[0-9a-f]{64}", collection["sha256"])
+                     or type(collection["bytes"]) is not int or collection["bytes"] <= 0)):
+            raise ValueError("registro da coleta inválido")
         if (type(manifest["records"]) is not int or manifest["records"] != sum(entry["records"] for entry in files)
-                or snapshot_fingerprint(files) != manifest["snapshot_sha256"]):
+                or snapshot_fingerprint(files, collection) != manifest["snapshot_sha256"]):
             raise ValueError("inventário/total/fingerprint divergente")
     except (KeyError, TypeError, ValueError) as exc:
         raise IdealistaError(f"manifest Idealista inválido: {exc}") from exc
 
 
-def latest_snapshot(storage, snapshot_month: str) -> dict | None:
+def latest_snapshot(storage, snapshot_month: str, *, source_run_id: str | None = None) -> dict | None:
     validate_month(snapshot_month)
     candidates = []
     for key in sorted(storage.list_keys("manifests/idealista/")):
@@ -112,7 +123,8 @@ def latest_snapshot(storage, snapshot_month: str) -> dict | None:
         if (manifest.get("source_id") == "idealista" and manifest.get("status") == "changed"
                 and manifest.get("snapshot_month") == snapshot_month):
             validate_snapshot_manifest(manifest)
-            candidates.append(manifest)
+            if source_run_id is None or manifest["run_id"] == source_run_id:
+                candidates.append(manifest)
     return max(candidates, key=lambda m: (datetime.fromisoformat(m["imported_at_utc"]), m["run_id"])) if candidates else None
 
 

@@ -15,6 +15,7 @@ PRINCIPAL = (
     "census_age_category", "census_observation", "census_parish_observation", "wikipedia_revision",
     "wikipedia_article", "wikipedia_section", "wikipedia_block", "dim_mobility_pole",
     "stg_municipality_pole_distance",
+    "idealista_territory_resolution",  # spec 013: auditoria documentada junto das saídas Idealista
 )
 
 

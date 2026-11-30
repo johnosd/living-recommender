@@ -3,6 +3,7 @@
 import csv
 import re
 from collections import defaultdict
+from difflib import SequenceMatcher
 from pathlib import Path, PurePosixPath
 
 from pipelines.collectors.caop.names import normalize_name
@@ -27,6 +28,11 @@ class TerritoryResolver:
         for row in parishes.itertuples(index=False):
             self.parishes[row.dicofre] = row.dico
             self.by_parish_name[(row.dico, normalize_name(row.official_name))].add(row.dicofre)
+        self.region_by_dico = {}
+        if "autonomous_region" in municipalities.columns:
+            labels = {"Região Autónoma da Madeira": "Madeira", "Região Autónoma dos Açores": "Açores"}
+            self.region_by_dico = {row.dico: labels[row.autonomous_region]
+                                   for row in municipalities.itertuples(index=False) if row.autonomous_region in labels}
         aliases = parish_synonyms if parish_synonyms is not None else read_seed("parish_synonyms.csv")
         for row in aliases:
             if self.parishes.get(row["dicofre"]) != row["dico"]:
@@ -41,11 +47,21 @@ class TerritoryResolver:
             self.file_localities[key] = row
         # Seed exclusiva do metadado novo: não muda a interpretação histórica dos títulos.
         self.metadata_synonyms = {}
+        self.municipality_aliases = {}
+        for alias in read_seed("idealista_municipality_aliases.csv"):
+            key = (normalize_name(alias["source_municipality"]), normalize_name(alias["source_subregion"]))
+            if key in self.municipality_aliases:
+                raise IdealistaError("alias municipal contextual repetido")
+            self.municipality_aliases[key] = alias
         for row in read_seed("idealista_metadata_parish_synonyms.csv"):
             key = (row["dico"], normalize_name(row["source_name"]))
             if key in self.metadata_synonyms:
                 raise IdealistaError("seed de metadados repete município/freguesia")
             self.metadata_synonyms[key] = row["dicofre"]
+        self.candidate_names = defaultdict(dict)
+        self.proposal_cache = {}
+        for (dico, name), codes in self.by_parish_name.items():
+            self.candidate_names[dico][name] = codes
 
     def resolve_file(self, relative: str) -> dict:
         path = PurePosixPath(relative)
@@ -98,7 +114,16 @@ class TerritoryResolver:
                     "locality_raw": subregion or region, "source_region": row.get("Região"),
                     "parish_match_method": "nao_resolvido"}
         # Reutiliza seeds explícitas: a origem nova é plana e não tem região no caminho.
-        result = self.resolve_file(municipality + ".json")
+        alias = self.municipality_aliases.get((normalize_name(municipality), normalize_name(subregion or "_")))
+        if alias:
+            dico, dicofre = alias["dico"], alias["dicofre"] or None
+            if dico not in self.municipalities or (dicofre and self.parishes.get(dicofre) != dico):
+                raise IdealistaError("alias municipal contextual fora da CAOP")
+            result = {"dico": dico, "dicofre": dicofre, "locality_level": "freguesia" if dicofre else "municipio",
+                      "locality_raw": municipality, "source_region": region,
+                      "parish_match_method": "metadado_seed" if dicofre else "nao_resolvido"}
+        else:
+            result = self.resolve_file(municipality + ".json")
         result["source_region"] = row.get("Região")
         if result["dicofre"]:
             result["parish_match_method"] = "metadado_seed"
@@ -116,3 +141,24 @@ class TerritoryResolver:
                     result.update(dicofre=alias, parish_match_method="metadado_seed")
             return result
         return self.resolve_listing(result, row.get("Titulo"))
+
+    def propose_parishes(self, dico, text, *, minimum=0.65, limit=3):
+        """Sugere nomes no concelho conhecido; não devolve código aceito nem altera a resolução."""
+        name = normalize_name((text or "").rsplit(",", 1)[-1].strip())
+        if not name or dico not in self.municipalities:
+            return []
+        identity = (dico, name, minimum, limit)
+        if identity in self.proposal_cache:
+            return [dict(row) for row in self.proposal_cache[identity]]
+        scores = {}
+        for candidate, codes in self.candidate_names.get(dico, {}).items():
+            similarity = SequenceMatcher(None, name, candidate).ratio()
+            if similarity >= minimum:
+                for code in codes:
+                    scores[code] = max(scores.get(code, 0), similarity)
+        result = [{"dicofre": code, "similarity": round(score, 4), "status": "candidate_unvalidated"}
+                  for code, score in sorted(scores.items(), key=lambda item: (-item[1], item[0]))[:limit]]
+        if len(self.proposal_cache) >= 4096:
+            self.proposal_cache.pop(next(iter(self.proposal_cache)))
+        self.proposal_cache[identity] = result
+        return [dict(row) for row in result]

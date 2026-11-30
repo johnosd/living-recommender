@@ -36,7 +36,9 @@ def _run_dbt(candidate: Path, silver: Path) -> None:
         raise GoldBuildError("dbt não encontrado; execute pelo ambiente uv do projeto")
     env = os.environ.copy()
     env.update({"GOLD_BUILD_DIR": candidate.as_posix(), "GOLD_PREPARED_DIR": (candidate / "prepared").as_posix(),
-                "OBS_SILVER_DIR": silver.as_posix(), "CAOP_DUCKDB_PATH": (candidate / "gold.duckdb").as_posix()})
+                "OBS_SILVER_DIR": silver.as_posix(), "CAOP_DUCKDB_PATH": (candidate / "gold.duckdb").as_posix(),
+                "DBT_TARGET_PATH": (candidate / "dbt-target").as_posix(),
+                "DBT_LOG_PATH": (candidate / "dbt-logs").as_posix()})
     # Sempre por tag (plan 002, R-007): um `dbt build` sem seleção roda modelos de outras features sem as entradas.
     command = [executable, "build", "--project-dir", "analytics/dbt", "--profiles-dir", "analytics/dbt",
                "--target", "local", "--select", "tag:gold"]

@@ -15,13 +15,15 @@ from pipelines.cli._promote import promote_paths
 from pipelines.collectors.idealista.prepare import prepare_snapshot
 from pipelines.collectors.idealista.snapshot import IdealistaError
 
-PROMOTED = ("lake/bronze/idealista_occurrences", "lake/silver/idealista_listings", "lake/bronze/idealista_reports")
+PROMOTED = ("lake/bronze/idealista_occurrences", "lake/silver/idealista_listings", "lake/bronze/idealista_reports",
+            "lake/silver/idealista_territory_resolution")
 
 
 def _verify_exports(candidate: Path, summary: dict) -> None:
     """Confere arquivos reais, pois a view dbt filtra uma linha nula artificial quando vazia."""
     for relative, prepared, expected in ((PROMOTED[0], "occurrences.parquet", summary["records"]),
-                                         (PROMOTED[1], "listings.parquet", summary["unique_listings"])):
+                                         (PROMOTED[1], "listings.parquet", summary["unique_listings"]),
+                                         (PROMOTED[3], "territory_resolution.parquet", summary["records"] * 4)):
         path = candidate / relative / "data.parquet"
         frame = pd.read_parquet(path)
         if expected == 0 and len(frame) == 1 and frame.isna().all().all():
@@ -51,20 +53,21 @@ def _run_dbt(candidate: Path, silver: Path) -> None:
         raise IdealistaError(f"dbt build Idealista falhou ({result.returncode}):\n{detail}")
 
 
-def build_idealista(root, *, snapshot_month):
+def build_idealista(root, *, snapshot_month, source_run_id=None, enrichment_path=None):
     """Prepara e testa em candidato isolado; substitui somente os três diretórios desta feature."""
     root = Path(root).resolve()
     parent = root / ".build" / "idealista"
     parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="build-", dir=parent) as temporary:
         candidate = Path(temporary).resolve()
-        summary = prepare_snapshot(root, candidate / "prepared", snapshot_month=snapshot_month, processed_at_utc=utc_now())
+        summary = prepare_snapshot(root, candidate / "prepared", snapshot_month=snapshot_month, processed_at_utc=utc_now(),
+                                   source_run_id=source_run_id, enrichment_path=enrichment_path)
         for relative in PROMOTED:
             (candidate / relative).mkdir(parents=True, exist_ok=True)
         _run_dbt(candidate, root / "lake" / "silver")
         _verify_exports(candidate, summary)
         report_dir = candidate / PROMOTED[2]
-        for filename in ("summary.json", "coverage.csv", "duplicates.csv", "report.md", "statistics.json",
+        for filename in ("summary.json", "coverage.csv", "duplicates.csv", "candidates.parquet", "report.md", "statistics.json",
                          "municipality_stats.csv", "municipality_typology_stats.csv", "regional_stats.csv"):
             shutil.copyfile(candidate / "prepared" / filename, report_dir / filename)
         shutil.copyfile(candidate / "dbt-target" / "run_results.json", report_dir / "dbt_run_results.json")

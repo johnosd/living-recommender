@@ -118,7 +118,8 @@ def _resolve(table: Table, found: dict[tuple[str, str], Path]) -> tuple[str, Pat
     return table.layer, None
 
 
-def _fill(connection: duckdb.DuckDBPyConnection, model: DataModel, found: dict[tuple[str, str], Path]) -> dict:
+def _fill(connection: duckdb.DuckDBPyConnection, model: DataModel, found: dict[tuple[str, str], Path],
+          view_paths=None) -> dict:
     statuses: dict[str, str] = {}
     claimed: set[tuple[str, str]] = set()
     entries: list[tuple[str, str, Table | None, Path | None]] = []
@@ -136,8 +137,9 @@ def _fill(connection: duckdb.DuckDBPyConnection, model: DataModel, found: dict[t
         row_count = None
         real: list[tuple[str, str]] = []
         if parquet is not None:
+            view_path = view_paths.get((layer, name), parquet) if view_paths else parquet
             connection.execute(f"create view {_quote(layer)}.{_quote(name)} as select * from "
-                               f"read_parquet({_literal(parquet.as_posix())})")
+                               f"read_parquet({_literal(view_path.as_posix())})")
             row_count = connection.execute(
                 f"select count(*) from read_parquet({_literal(parquet.as_posix())})").fetchone()[0]
             real = _real_columns(connection, parquet)
@@ -162,7 +164,8 @@ def _insert_many(connection: duckdb.DuckDBPyConnection, table: str, rows: list[l
         connection.executemany(f"insert into {table} values ({placeholders})", rows)
 
 
-def build_catalog(model: DataModel, *, lake_root: Path, manifests_root: Path, output: Path) -> CatalogResult:
+def build_catalog(model: DataModel, *, lake_root: Path, manifests_root: Path, output: Path,
+                  view_lake_root: Path | None = None) -> CatalogResult:
     """Gera `output` (um arquivo DuckDB) sem alterar nada em `lake_root` nem em `manifests_root`.
 
     `lake_root` é a pasta que contém `bronze/` e `silver/` (ex.: `.data/lake`); `manifests_root` é a que contém
@@ -178,7 +181,9 @@ def build_catalog(model: DataModel, *, lake_root: Path, manifests_root: Path, ou
     connection = duckdb.connect(str(temporary))
     try:
         connection.execute(SCHEMA)
-        statuses = _fill(connection, model, found)
+        view_paths = ({key: Path(view_lake_root) / path.relative_to(lake_root) for key, path in found.items()}
+                      if view_lake_root is not None else None)
+        statuses = _fill(connection, model, found, view_paths=view_paths)
         _insert_many(connection, "meta.relationships", [
             [r.from_table, r.from_column, r.to_table, r.to_column, r.origin_file] for r in model.relationships])
         _insert_many(connection, "meta.raw_runs", [list(r) for r in runs])

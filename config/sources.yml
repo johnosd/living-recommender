@@ -151,13 +151,11 @@ sources:
     responsible_party: living-recommender
     # Spec 009 / ADR-004: cálculo único do tempo e da distância de carro entre o ponto representativo de cada município
     # e os polos de config/poles.yml, pela Routes API (computeRouteMatrix, uma requisição 1x1 por par).
-    # Risco aceito (ADR-002 D8, 2026-11-03): os termos da Google Maps Platform restringem guardar e exibir os resultados
-    # fora de um mapa Google. Mitigações: execução única de volume baixo e atribuição em toda linha.
+    # Uso e armazenamento confirmados pelo autor em 2026-11-28; manter atribuição e proveniência.
     license_id: not_granted_by_source
-    usage_restriction: "termos da Google Maps Platform; guardar a matriz de tempos é risco aceito (ADR-002 D8, 2026-11-03)"
+    usage_restriction: "Uso e armazenamento confirmados pelo autor em 2026-11-28; manter atribuição da fonte."
     attribution: "Tempos de viagem: Google"
-    risk_accepted: "ADR-002-D8-2026-11-03"
-    substitution: "OpenRouteService (carro) e GTFS da CP (comboio), se o Google contestar ou na Fase B comercial"
+    substitution: "OpenRouteService (carro) e GTFS da CP (comboio), alternativas técnicas para evolução futura"
     collection_method: api_json
     frequency: once
     territorial_level: municipality
@@ -1110,3 +1108,33 @@ sources:
       id: pop_2013_batch_097
       parish_codes: ['470106', '470107', '470108', '470109', '470110', '470111', '470112', '470113', '480101', '480102', '480103', '480104', '480105', '480106', '480107', '480201', '480202', '480203', '480204', '490101']
       params: {Dim1: S7A2021, Dim2: '470106,470107,470108,470109,470110,470111,470112,470113,480101,480102,480103,480104,480105,480106,480107,480201,480202,480203,480204,490101', Dim3: T, Dim4: 'T,01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19'}
+
+  opencage:
+    id: opencage
+    publisher: OpenCage GmbH
+    responsible_party: autor do projeto
+    license_id: provider_response_licenses
+    attribution: OpenCage; OpenStreetMap contributors e demais fontes conforme a resposta
+    collection_method: geocoding_api
+    frequency: on_demand_pilot
+    territorial_level: municipio_freguesia
+    reference_period: declarado_na_execucao_do_piloto
+    version: v1
+    endpoint: https://api.opencagedata.com/geocode/v1/json
+    enabled: false
+    usage_restriction: avaliacao limitada; licenca, finalidade, persistencia e atribuicao exigem revisao antes de chamadas
+
+  google_geocoding:
+    id: google_geocoding
+    publisher: Google Maps Platform
+    responsible_party: living-recommender
+    license_id: google_maps_platform
+    attribution: Google Maps
+    collection_method: geocoding_api
+    frequency: on_demand_pilot
+    territorial_level: municipio_freguesia
+    reference_period: declarado_na_execucao_do_piloto
+    version: v3
+    endpoint: https://maps.googleapis.com/maps/api/geocode/json
+    enabled: false
+    usage_basis: uso_e_armazenamento_confirmados_pelo_autor_2026-11-28

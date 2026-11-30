@@ -56,22 +56,21 @@ O candidato local usa somente nomes completos normalizados de município/fregues
 
 | Opção | Avaliação para esta hipótese |
 | --- | --- |
-| Google Geocoding | Tecnicamente viável. Menor adequação inicial para um lake compartilhado e permanente: o contrato contém restrições de reutilização, cache e mapas. É preciso validar o contrato aplicável ao pipeline, incluindo região de faturamento. |
+| Google Geocoding | Provedor selecionado pelo autor em 2026-11-28; uso e armazenamento confirmados com base no processo existente. |
 | OpenCage | Candidato a um piloto: documenta armazenamento permanente. Cobertura/acurácia em nossos endereços ainda não medidas. Produção é paga; trial é apenas para testes. |
 | Nominatim próprio ou provedor contratado | Possibilidade com dados OSM e capacidade própria/contratada; avaliar atribuição/licença e operação. A API pública OSMF não deve ser tratada como infraestrutura gratuita para nosso lote mensal. |
 | Somente CAOP e nomes | Sem chamadas externas ou coordenadas de imóvel inventadas. Pode recuperar parte da localização administrativa; não fornece geocodificação de rua/porta. |
 
 Fontes atuais, consultadas em 2026-11-17:
 
-- [Google: termos específicos](https://cloud.google.com/maps-platform/terms/maps-service-terms), §6: cache geral temporário de lat/lon de até 30 dias; exceção permanente atual limitada a funcionalidade direta do usuário final, com cache isolado por usuário e sem reutilização entre usuários. Essa exceção não deve ser interpretada automaticamente como autorização de base analítica compartilhada. [Termos EEA](https://cloud.google.com/terms/maps-platform/eea/maps-service-terms) diferem quanto ao uso com mapas e dependem da situação contratual/faturamento.
-- [Google: políticas](https://developers.google.com/maps/documentation/geocoding/policies) restringem armazenamento e criação de conteúdo derivado. O exemplo explícito de point-in-polygon com Places não é prova isolada de proibição específica de todo uso da Geocoding API; o uso planejado exige verificar seu enquadramento contratual.
+- **Atualização do autor (2026-11-28):** Google permitido para este pipeline, com armazenamento confirmado. A avaliação anterior de contrato/cache não é gate para reutilizar o processo existente. Manter atribuição, proveniência, privacidade, custo controlado e validação territorial.
 - [Google: preços](https://developers.google.com/maps/billing-and-pricing/pricing): Geocoding tem franquia publicada de 10.000 eventos/mês e primeira faixa paga de US$5/1.000. Exemplo aritmético, não orçamento aprovado: 18.059 consultas, uma por anúncio, com franquia integral disponível, sem retries/outros consumos, resultariam em aproximadamente US$40,30. Conta, créditos, impostos e consumo real não foram verificados; nenhuma chamada foi feita.
 - [OpenCage: caching](https://opencagedata.com/api#caching) permite guardar respostas permanentemente. [Trial](https://opencagedata.com/pricing): 2.500 consultas/dia, 1/s, somente testes; não usar o trial como plano recorrente de produção. Permissão de cache não dispensa as obrigações de licença/atribuição dos dados aplicáveis.
 - [Nominatim público: política](https://operations.osmfoundation.org/policies/nominatim/): máximo absoluto de 1 consulta/s, User-Agent identificável, atribuição e cache; lotes grandes/recorrentes desencorajados, tarefas periódicas limitadas a 4 consultas/minuto. A política também orienta não enviar material pessoal/confidencial. Regras não se aplicam automaticamente às instâncias próprias ou de terceiros.
 
 ### Contexto existente do projeto
 
-A documentação `.docs/fontes_de_dados.md` retirou Google Geocoding do desenho anterior; o risco aceito para distâncias do Google não é aprovação automática de geocodificação de anúncios. A constitution exige fonte declarada, custo explícito, proveniência e proíbe publicar/versionar endereços e coordenadas exatas. Esta exploração não muda essas decisões.
+O autor confirmou em 2026-11-28 o uso de Google Geocoding e o armazenamento dos resultados do pipeline. A fonte deve estar declarada, com custo controlado e proveniência; anúncios individuais e coordenadas exatas permanecem privados.
 
 ## Abordagem Recomendada para Validar
 
@@ -91,4 +90,4 @@ A documentação `.docs/fontes_de_dados.md` retirou Google Geocoding do desenho 
 
 ## Resultado da Exploração
 
-Há viabilidade técnica documentada e evidência concreta no lote para investigar um enriquecimento posterior. A opção recomendada para o próximo experimento é combinar CAOP local com um piloto de geocoder que permita persistência, como candidato OpenCage, mantendo Google como alternativa contratualmente condicionada. Não há veredito de produção, ganho de cobertura aceito, código de pipeline novo ou consumo de API. Próximo passo SDD, caso o autor queira prosseguir: Define com escopo/critério de aceite e decisão do piloto antes de implementar.
+Há viabilidade técnica documentada e evidência concreta no lote para investigar um enriquecimento posterior. A opção recomendada para o próximo experimento é combinar CAOP local com um piloto de geocoder que permita persistência, como candidato OpenCage, mantendo Google Geocoding como provedor selecionado pelo autor. Não há veredito de produção, ganho de cobertura aceito, código de pipeline novo ou consumo de API. Próximo passo SDD, caso o autor queira prosseguir: Define com escopo/critério de aceite e decisão do piloto antes de implementar.

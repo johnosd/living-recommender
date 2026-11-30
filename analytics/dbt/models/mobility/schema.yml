@@ -150,7 +150,7 @@ models:
         description: Texto de atribuição que a fonte exige ao citar o dado.
         data_type: varchar
       - name: usage_restriction
-        description: Restrição de uso da fonte (termos da Google Maps Platform no carro); nulo na linha reta.
+        description: Condições de uso e proveniência da fonte; uso e armazenamento Google confirmados pelo autor. Nulo na linha reta.
         data_type: varchar
       - name: reference_period
         description: Período de referência configurado para a fonte (AAAA-MM).

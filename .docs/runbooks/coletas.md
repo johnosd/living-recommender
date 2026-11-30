@@ -628,8 +628,8 @@ Saídas: `.data/lake/bronze/{stg_municipality_pole_distance,dim_mobility_pole,rp
 `.data/raw/source=google_distances/dataset=<dico>--<polo>--<modo>/run_id=<run>/` e manifests em
 `.data/manifests/google_distances/`. Atribuição obrigatória: "Tempos de viagem: Google" em toda linha de carro.
 
-Risco aceito (ADR-002 D8, 2026-11-03): os termos do Google restringem guardar e exibir a matriz de tempos. A
-substituição documentada é OpenRouteService (carro) e GTFS da CP (comboio). Para ampliar polos ou habilitar o
+Uso e armazenamento Google confirmados pelo autor (2026-11-28, ADR-002 D8). OpenRouteService e GTFS da CP
+são alternativas técnicas para evolução futura. Para ampliar polos ou habilitar o
 transporte público, edite o catálogo: só os pares novos são cobrados. O [quickstart da 009](../../.sdd/specs/009-mobilidade-distancias/quickstart.md)
 descreve o cenário offline.
 
@@ -685,7 +685,7 @@ o da **região**, decidido por tipologia e separadamente para €/m². A fregues
 - Leia sempre `origin` e `origin_level`: um valor `distrito` ou `regiao` é a referência **da área**, não o aluguel do
   município. `rent_coverage` continua falando só da amostra própria; `reference_level` diz de onde vem o publicado.
 - A região é a do Idealista, **não** a NUTS II (Santarém fica no Alentejo e Setúbal na Área Metropolitana de Lisboa).
-- Só valores próprios entram na normalização P5/P95 e na cobertura (`with_value`). Hoje as amostras próprias estão
+- Só valores próprios entram na normalização P5/P95 e na cobertura (`with_value`). Na captura anterior usada pela spec 012, as amostras próprias estavam
   só nos distritos de Lisboa, Porto e Faro: muitos herdados caem **abaixo do P5** (R-005).
 - Um distrito do continente sem anúncios no snapshot fica sem região: os seus municípios saem ausentes.
 
@@ -697,3 +697,50 @@ Estado em 2026-11-26: build real com catálogo `6917af159e07` (61 critérios dis
 municipais, 215 094 de freguesia, 150 linhas distritais (25 distritos ou ilhas) e 42 regionais (7). Na mediana `ALL`,
 os 308 municípios têm valor (42 próprios, 254 do distrito, 12 da região), e as 3 259 freguesias também (135 próprias,
 284 do município, 2 777 do distrito, 63 da região). A execução no S3 depende da Fase 1.
+
+
+## Idealista: execução registrada e reconstrução coordenada (013)
+
+**Decisão operacional após o piloto:** o autor encerrou o enriquecimento externo pelo baixo ganho e aceitou as ausências de freguesia: 2.498/23.062 anúncios (10,83%), todos com concelho validado. Preservar as quatro correspondências já comprovadas, respostas e manifests históricos. Política atual disabled/no_budget/teto vazio, sem novas chamadas ou troca automática de serviço. Os comandos de execução externa abaixo documentam o piloto histórico; para repetir o rebuild vigente, usar apenas o pacote aceito offline. Não desabilitar Google no projeto de nuvem nem alterar chaves/Routes por causa desta decisão de produto.
+
+Prova local de 2026-11-28: execução final `013-google-20261128T2155` completed, 23.062 anúncios com concelho e 20.564 com freguesia; 3.040 arquivos protegidos e todos os 381 JSON de origem preservados. Catálogo definitivo com 36 tabelas consultadas após remover o candidato. Agosto mantém os valores originais. O piloto Google validou uma associação para quatro anúncios, com referência independente INE/CAOP; as demais consultas ficaram sem aceite. Consulte os relatórios [principal](../reports/idealista-2026-11-013.md) e [do piloto](../reports/idealista-piloto-013.md).
+
+Use a pasta mensal de anúncios e o registro externo; não aponte para a pasta `.data` inteira nem remova o backup para importar. No registro do writer, `202611/arquivo.json` é relativo à pasta-base; a importação mensal remove apenas esse prefixo conhecido.
+
+```powershell
+uv run --locked python -m pipelines.cli.import_idealista_snapshot --local --root .data --directory J:/IdealistaScraper/.data/municipios/202611 --snapshot-month 2026-11 --collection-record J:/IdealistaScraper/.data/municipios/registros/202611/0e7b5573-3f42-4808-96b4-e983e55b3a16.json
+```
+
+Copie o `source_run_id` confirmado no retorno; repetir a importação deve produzir unchanged. Registro e anúncios participam do fingerprint v2, e manifests v1 continuam legíveis. Estado completo do coletor não garante total estável: diferenças declarado/obtido são preservadas; arquivo diferente de obtained é erro bloqueante.
+
+```powershell
+$originRun = Read-Host 'source_run_id conferido'
+$reviewRun = 'idealista-' + (Get-Date -Format 'yyyyMMddTHHmmss')
+uv run --locked python -m pipelines.cli.reprocess_idealista --local --root .data --snapshot-month 2026-11 --source-run-id $originRun --run-id $reviewRun
+```
+
+Feche clientes SQL e notebooks e não rode outra coleta/build simultaneamente. O coordenador monta candidato, verifica dados independentes, valida o catálogo, promove a allowlist com journal e backups e confirma as consultas finais. A troca é recuperável por caminho, não uma transação simultânea de todos os arquivos. Na falha, o conjunto anterior é restaurado; estado recovery_required exige recuperação explícita, sem apagar guard/backups:
+
+```powershell
+uv run --locked python -m pipelines.cli.reprocess_idealista --local --root .data --snapshot-month 2026-11 --recover $reviewRun
+```
+
+A Silver `idealista_territory_resolution` explica cada campo por ocorrência. Os valores source_* continuam declarados; resolved_region é efetiva e validada. Candidatos ficam privados em `idealista_reports/candidates.parquet`; não alimentam agregados. `.data/lake/bronze/idealista_reports/reprocess.md` e reprocess.json mostram conciliação, completude, cobertura própria/herdada e normalização. O relatório descritivo 007 conserva sua regra sem IQR; os agregados Gold mantêm IQR e n mínimo aprovados nas 011/012. Não interpretar mudança de seleção como evolução do mercado.
+
+O piloto é uma etapa separada, inicialmente sem rede:
+
+```powershell
+uv run --locked python -m pipelines.cli.enrich_idealista --root .data --snapshot-month 2026-11 --policy config/idealista_enrichment.yml --pilot-id 013-google-pilot
+```
+
+Código 3 com no_budget/disabled é gate de execução, não prova de piloto concluído. IDs privados vinculam a revisão, mas o adaptador só envia texto geográfico mínimo. Uso e armazenamento Google estão aprovados; não exigir trial, conta elegível OpenCage ou nova revisão de licença/cache para Google. Habilitar `--execute` exige amostra selada, precisão e teto financeiro aprovado. A chave vem de GOOGLE_CV20_API_KEY no ambiente/.env do projeto. Revisões independentes usam `--reviews <json>` sem rede; o pacote aceito é consumido por `reprocess_idealista --enrichment <accepted.json>`, preso ao snapshot e à CAOP.
+
+O autor aprovou teto único US$ 1 e habilitar Geocoding em cv2000-0. As quatro recusas iniciais foram preservadas; após a propagação, `013-google-pilot-propagated` concluiu as 100 consultas. Total 104 tentativas, reserva estimada US$ 0,832, faturamento desconhecido. As recuperações descontaram o consumo anterior dos limites de 120 tentativas/US$ 1. Configuração versionável continua disabled e não autoriza recorrência. Respostas/manifest foram conferidos por hash; a exportação retomada pelo cache não fez novas chamadas.
+
+Para reproduzir a versão atual **sem rede**, conservar o pacote privado aceito e passá-lo ao rebuild:
+
+```powershell
+uv run --locked python -m pipelines.cli.reprocess_idealista --local --root .data --snapshot-month 2026-11 --source-run-id 20261128T172756962282Z-6cffd806 --run-id $reviewRun --enrichment .data/enrichment/idealista/2026-11/013-google-pilot-propagated/accepted.json
+```
+
+Usar um run_id novo e sem outro build concorrente. O pacote mantém as quatro atribuições; omiti-lo volta à resolução puramente local. Não apagar ledger nem trocar política para reiniciar consumo.

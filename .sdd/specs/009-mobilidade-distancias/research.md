@@ -13,7 +13,7 @@ antes da coleta real (R-001 do plano).
   A chave em cabeçalho (e não em query string) evita que ela apareça em URLs, em logs de proxy e em mensagens
   de erro do `httpx` (constitution I).
 - **Alternativas**: Distance Matrix legado (rotulado "Legacy"; mesma cobrança por elemento, chave em query
-  string); OpenRouteService/GTFS da CP (já registrados como substituição se o Google contestar, ADR-002 D8).
+  string); OpenRouteService/GTFS da CP (já registrados como substituição se o autor decidir trocar o provedor, ADR-002 D8).
 - **Limites encontrados**: até 625 elementos por requisição, 100 em `TRANSIT`; 3.000 elementos por minuto.
   Para `TRANSIT`, `departureTime` pode estar até 7 dias no passado ou 100 dias no futuro.
 

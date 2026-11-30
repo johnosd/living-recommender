@@ -137,7 +137,7 @@ Consequências de arquitetura: nenhum processamento pesado por requisição. A b
 | `src/PordataPt/PorDataProcess.py` (2.265 linhas) + `pordataFiles.json` | Downloads de CSVs públicos do Pordata (Azure Blob) e INE; tratamento por tema (segurança, saúde, população, educação, emprego…) | **Ativo principal**: portar a lista de fontes para `config/sources.yml` e a lógica para staging dbt |
 | `src/Weather/worldWeatherApi.py` | `wwo_hist`; **5 chaves de API no código**, em rodízio | Reescrever com 1 chave do SSM; respeitar a quota |
 | `src/Weather/weatherClassifier.py` (818 linhas) | Score climático diário, classes, eventos extremos e **TCI** mensal/anual | **Reaproveitar** a lógica (Python → SQL dbt ou função de feature) |
-| `src/Geocoding/Geocoding.py` | Google Maps Geocoding; **chave no código**; matriz de distâncias | Trocar por centroides da CAOP; distâncias por haversine e tabela estática |
+| `src/Geocoding/Geocoding.py` | Google Maps Geocoding; **chave no código**; matriz de distâncias | Usar centroides CAOP para pontos representativos e Google Geocoding para enriquecimento; rotas Google e haversine para distâncias |
 | `src/wikipedia/` | Textos por município em `Bases/Wikipedia/*.txt` | Reuso com atribuição CC BY-SA e link |
 | `src/Notebooks/0–11` | Pipeline do TCC; notebooks 9–11: regressão, RF, CatBoost/LightGBM, PyCaret sobre `BaseFinalv2.csv` (2023, Lisboa) | Só referência metodológica |
 | `Bases/InePt/moradia/INE_PT-Valor-mediano-das-rendas.xls` | Mediana oficial de rendas (novos contratos) por município | **Nova fonte oficial** de aluguel no MVP |
@@ -160,7 +160,7 @@ Consequências de arquitetura: nenhum processamento pesado por requisição. A b
 | Login e senha Idealista | `IdealistaScraper.py` | Trocar a senha; remover do histórico |
 | Usuário e senha do proxy | `IdealistaScraper.py` | Revogar no provedor |
 | 5 chaves World Weather Online | `worldWeatherApi.py` | Revogar; criar 1 chave nova no SSM Parameter Store |
-| Chave Google Maps | `Geocoding.py` | Revogar no GCP (deixa de ser necessária) |
+| Chave Google Maps | `Geocoding.py` | Remover a chave do código legado e mantê-la somente em .env/SSM; uso Google confirmado pelo autor |
 | `cookies.pkl` | raiz do scraper | Apagar do repositório e do histórico |
 
 Os repositórios são **privados**, mas o histórico precisa ser limpo (`git filter-repo`) antes de migrar qualquer código para o monorepo. O novo repositório nasce com `gitleaks` em pre-commit e no CI.
