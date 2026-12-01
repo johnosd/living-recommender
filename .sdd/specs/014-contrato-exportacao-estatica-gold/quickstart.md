@@ -1,6 +1,7 @@
 # Quickstart e aceitação local — 014
 
-Estes comandos são o roteiro para **sdd-execute**, não evidência de execução já feita pelo plano. Sem rede, chave, publicação em nuvem ou alteração de modelos Gold. Pré-requisitos: Python3.12, uv, dependências locked; .data contém dez Gold e duas dimensões coerentes. Filesystem local; espaço para duas cópias dos insumos selecionados, candidato e versões preservadas. Medir bytes livres/insumos antes; nenhuma limpeza automática de histórico.
+Estes comandos são o roteiro de aceitação. A execução concluída está documentada em
+[evidência real-local](../../../.docs/evidencias/014-exportacao-gold-local.md); use novos IDs e raiz de prova ao repetir. Sem rede, chave, publicação em nuvem ou alteração de modelos Gold. Pré-requisitos: Python3.12, uv, dependências locked; .data contém dez Gold e duas dimensões coerentes. Filesystem local; espaço para duas cópias dos insumos selecionados, candidato e versões preservadas. Medir bytes livres/insumos antes; nenhuma limpeza automática de histórico.
 
 ## Verificações automatizadas
 
@@ -19,7 +20,7 @@ US1 pode ser verificada antes de implementar a geração: `uv run --locked pytho
 
 ## Gerar sem ativar
 
-Usar identificadores inéditos; exemplo abaixo produz package/version pelo JSON de saída. Comandos estarão disponíveis após T011.
+Usar identificadores inéditos; exemplo abaixo produz package/version pelo JSON de saída. Comandos implementados em T011.
 
 ```powershell
 $export014Capture = uv run --locked python -m pipelines.cli.export_gold capture --root .data --run-id 014-manual-inputs | ConvertFrom-Json
@@ -36,7 +37,7 @@ CLI devolve selection/package relativos ao cwd para reutilização, confinados �
 T018 entrega harness executável `tests/fixtures/gold/export_proof.py`:
 
 ```powershell
-uv run --locked python -m tests.fixtures.gold.export_proof --root .data --proof-root .data/014-proof-local-001 --run-id 014-real-proof-001 --evidence-kind real-local
+uv run --locked python -m tests.fixtures.gold.export_proof --root .data --proof-root .data/014-acceptance-local-001 --run-id 014-acceptance-001 --evidence-kind real-local
 ```
 
 Harness recusa proof-root não vazio, links ou sobreposição com entradas; não modifica .data/published/current.json. Fluxo:

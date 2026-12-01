@@ -10,6 +10,12 @@ Plataforma web que recomenda **onde morar em Portugal**, município a município
 
 ## Como funciona
 
+O pipeline já dispõe de **exportação estática local da Gold**: contrato JSON Schema offline,
+pacotes imutáveis por conteúdo, dados municipais e freguesias por município, com validação e
+ativação/retorno explícitos. Veja o [runbook de exportação](.docs/runbooks/exportacao_gold.md) e
+o [contrato com exemplos sintéticos](packages/contracts/README.md). Essa entrega prepara os dados
+para o futuro recomendador; publicação em nuvem e site/ranker permanecem etapas posteriores.
+
 1. A pessoa informa **quanto pode pagar de aluguel** e a tipologia desejada (T0–T4+).
 2. Escolhe a **preferência de clima** (ameno, quente ou fresco) e, para cada categoria (cultura, economia, emprego, educação, população, comunidade estrangeira, saúde, segurança, distância a capitais…), define:
    - **não importa**;
@@ -142,6 +148,8 @@ Um critério disponível sem dado falha o build. Comando: `uv run --locked pytho
 A spec 012 leva o **aluguel por distrito e por região** à Gold (mais 2 tabelas). O município sem 10 anúncios próprios usa a referência do distrito (ou ilha) e, se faltar, da região do Idealista, sempre **marcada como herdada** (`origin_level`); a freguesia segue a mesma cadeia. Com o snapshot de 2026-11, os 308 municípios têm a mediana de aluguel de todas as tipologias juntas (42 próprios, 266 herdados); em T0 e T4+, 19 continuam sem valor, porque nenhum nível tem 10 anúncios.
 
 Para olhar os dados, há o notebook [`analytics/notebooks/explorar_gold.ipynb`](analytics/notebooks/explorar_gold.ipynb): `uv run --group notebook jupyter lab`.
+
+Para conferir as dez bases Gold e as dimensões, use [`validar_gold.ipynb`](analytics/notebooks/validar_gold.ipynb): consultas parametrizadas, 32 verificações de consistência, cobertura, aluguel próprio/herdado, clima e proveniência. O notebook lê os Parquet existentes, compara seus hashes antes/depois e é entregue sem resultados reais embutidos.
 
 ## Roteiro
 

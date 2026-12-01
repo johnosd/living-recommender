@@ -23,6 +23,11 @@ recover_selection(root,run_id) adquire mesmo lock e lê journal:
 
 Não exigir rede, não reconstruir pacote, não escolher versão mais recente e não remover lockfile por tempo. Rollback histórico é nova seleção explícita; não é o mecanismo automático de recuperação.
 
+Refinamento C-001/T022: gravações atômicas usam temporário exclusivo por tentativa no mesmo diretório.
+Após interrupção, resíduos completos ou parciais anteriores permanecem privados; não são fonte de
+verdade nem precisam ser sobrescritos/removidos para recuperar. Conferir journal definitivo/current,
+repetir sua finalização com novo temporário e manter a reentrada idempotente.
+
 ## Verificações complementares obrigatórias
 
 T016 testa subprocessos distintos (não só callback): disputa pelo lock, morte forçada antes/depois do commit, leitura simultânea fixando versão, falhas Windows de replace por arquivo aberto, current inválido, alvo adulterado, rollback desconhecido e reentrada na mesma operação. Fault-injection apenas em raízes temporárias; nunca no published real. POSIX rename documentado não é prova de durabilidade a queda física de energia/volume de rede; alvo suportado é filesystem local Windows/Linux. Nenhum hardware especial é gate.

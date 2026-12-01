@@ -95,6 +95,12 @@ jobs:
       - name: Build Gold offline with dbt
         run: uv run --locked python -m pipelines.cli.build_gold --local --root .data/ci-gold --criteria .data/ci-gold/criteria.yml
 
+      - name: Export and validate static Gold from fixture
+        run: |
+          uv run --locked python -m pipelines.cli.export_gold capture --root .data/ci-gold --run-id ci-inputs
+          uv run --locked python -m pipelines.cli.export_gold generate --root .data/ci-gold --selection .data/ci-gold/.exports/runs/ci-inputs/selection.json --run-id ci-export
+          uv run --locked python -m tests.fixtures.gold.export_proof --root .data/ci-gold --proof-root .data/ci-gold-export-proof --run-id ci-proof --evidence-kind synthetic-ci
+
   secrets:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

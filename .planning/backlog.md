@@ -43,12 +43,13 @@ update-bug-status.ps1.
 | 011-marts-indicadores-catalogo | Marts de indicadores e criteria_catalog versionado | Convergida | 58/58 tasks | 2026-11-24 |
 | 012-aluguel-distrito-regiao | Aluguel por distrito e por região na Gold, com herança marcada | Convergida | 43/43 tasks | 2026-11-26 |
 | 013-idealista-reprocessamento-territorial | Idealista por concelho — revisão territorial e reprocessamento local | Convergida | 61/61 tasks | 2026-11-30 |
-| 014-contrato-exportacao-estatica-gold | Contrato e exportação estática da Gold | Planejada | 0/33 tasks | 2026-12-01 |
+| 014-contrato-exportacao-estatica-gold | Contrato e exportação estática da Gold | Convergida | 38/38 tasks | 2026-12-01 |
 
 ## Melhorias Ad-hoc
 
 | Data | Área | Resumo |
 | --- | --- | --- |
+| 2026-12-01 | Consulta Gold no notebook | Seção 5.1 de validar_gold.ipynb e municipios_painel_gold.sql: tabela larga inspirada na BaseFinal.csv indicada pelo autor, com 62 indicadores, origem/amostra do aluguel e posições somente por aluguel. 308 municípios/87 colunas, sem importar imóveis ou reproduzir o ranking composto legado (decisão aberta). Notebook integral: 18 células, 32 verificações sem alerta, hashes intactos; SQL testado em T0/T2/T3/ALL, ausências preservadas; Ruff/nbformat aprovados. |
 | 2026-11-12 | Ingestão Pordata (catálogo) | Dataset Pordata 845 (pessoal ao serviço nas empresas por ramo de atividade) adicionado a `config/sources.yml` como `pessoal_ao_servico_empresas`. A URL `Modelo_20/845.csv` foi achada testando os `Modelo_N` do blob; 200 e 15.775.480 bytes. As 158.212 linhas são idênticas às do legado (a única diferença é que a escala "pessoas" agora vem preenchida). Considerada e descartada a busca de fonte alternativa no INE, porque o Pordata já cobre 308 municípios de 2008 a 2023. Sem mudança de código: o validador e o transform leem as colunas pelo rótulo, e a ordem delas mudou (`Símbolo` antes de `Escala`). Contagens atualizadas em 6 arquivos de teste (16→17 CSV e derivadas) e na documentação. Validado com `ruff check` limpo, suíte completa 227/228 antes do último ajuste de contagem (`test_build_observations`, corrigido e reexecutado), coleta real (16 `unchanged`, 845 `changed`) e `build_observations` com 308/308 municípios no 845 e sem órfãos. |
 
 ## Bugs

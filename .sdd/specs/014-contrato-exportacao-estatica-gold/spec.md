@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-30
 
-**Status**: Planejada
+**Status**: Convergida
 
 **Input**: Preparar os dados Gold para o futuro recomendador por um contrato de consumo e exportação estática local versionada. Incluir catálogo e dados municipais e de freguesia, aluguel, clima mensal, qualidade e proveniência; deixar mapas e textos da Wikipedia para outra feature. Incluir geração, ativação local e retorno à versão anterior, mantendo a versão vigente se a validação falhar.
 

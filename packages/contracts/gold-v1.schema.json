@@ -1,0 +1,2987 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:living-recommender:gold:1.0.0",
+  "title": "Contrato estático Gold 1.0.0",
+  "$defs": {
+    "criteria_catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema_version": {
+          "const": 1
+        },
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category_label_pt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "category_label_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label_pt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "label_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "direction": {
+          "enum": [
+            "maior_melhor",
+            "menor_melhor",
+            "faixa_alvo"
+          ]
+        },
+        "methodology_pt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "municipio",
+              "freguesia"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "peso",
+              "faixa",
+              "opcao"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "options": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label_pt": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "label_en": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "range": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "required": [
+                  "id",
+                  "label_pt",
+                  "label_en",
+                  "range"
+                ]
+              },
+              "minItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default_range_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "default_range_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "status": {
+          "enum": [
+            "disponivel",
+            "fonte_pendente"
+          ]
+        },
+        "pending_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_ids": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dataset_ids": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_ids": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attributions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage_restrictions": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_periods": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "catalog_version",
+        "schema_version",
+        "criterion_id",
+        "category",
+        "category_label_pt",
+        "category_label_en",
+        "label_pt",
+        "label_en",
+        "unit",
+        "direction",
+        "methodology_pt",
+        "levels",
+        "modes",
+        "options",
+        "default_range_min",
+        "default_range_max",
+        "weight",
+        "status",
+        "pending_reason",
+        "source_ids",
+        "dataset_ids",
+        "license_ids",
+        "attributions",
+        "usage_restrictions",
+        "reference_periods",
+        "processed_at_utc"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "fonte_pendente"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "pending_reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "modes": {
+                "contains": {
+                  "const": "opcao"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "type": "array",
+                "minItems": 2
+              }
+            }
+          }
+        }
+      ]
+    },
+    "criteria_normalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "enum": [
+            "municipio",
+            "freguesia"
+          ]
+        },
+        "variant": {
+          "type": "string"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "p5": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "p95": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_degenerate": {
+          "type": "boolean"
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "catalog_version",
+        "criterion_id",
+        "level",
+        "variant",
+        "n",
+        "min",
+        "p5",
+        "p95",
+        "max",
+        "is_degenerate",
+        "processed_at_utc"
+      ]
+    },
+    "data_quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "enum": [
+            "municipio",
+            "freguesia"
+          ]
+        },
+        "variant": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "disponivel",
+            "fonte_pendente"
+          ]
+        },
+        "territories_expected": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "with_value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "zero_by_convention": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "older_period": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inherited": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inherited_municipio": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inherited_distrito": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "inherited_regiao": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "outliers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "dataset_latest_period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pending_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "catalog_version",
+        "criterion_id",
+        "level",
+        "variant",
+        "status",
+        "territories_expected",
+        "with_value",
+        "missing",
+        "zero_by_convention",
+        "older_period",
+        "inherited",
+        "inherited_municipio",
+        "inherited_distrito",
+        "inherited_regiao",
+        "stale",
+        "outliers",
+        "dataset_latest_period",
+        "pending_reason",
+        "processed_at_utc"
+      ]
+    },
+    "municipality_climate_monthly": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dico": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "year_month": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        "valid_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "temp_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "temp_max_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "temp_min_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "precip_total": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sun_hours_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wind_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "humidity_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hot_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "cold_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rain_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "snow_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extreme_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "extreme_days_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cid": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cia": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "p_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "s_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "w_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tci": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "window_start": {
+          "type": "string",
+          "format": "date"
+        },
+        "window_end": {
+          "type": "string",
+          "format": "date"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage_restriction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "dico",
+        "year_month",
+        "valid_days",
+        "temp_mean",
+        "temp_max_mean",
+        "temp_min_mean",
+        "precip_total",
+        "sun_hours_mean",
+        "wind_mean",
+        "humidity_mean",
+        "hot_days",
+        "cold_days",
+        "rain_days",
+        "snow_days",
+        "extreme_days",
+        "extreme_days_pct",
+        "cid",
+        "cia",
+        "p_index",
+        "s_index",
+        "w_index",
+        "tci",
+        "window_start",
+        "window_end",
+        "source_id",
+        "license_id",
+        "attribution",
+        "usage_restriction",
+        "catalog_version",
+        "processed_at_utc"
+      ]
+    },
+    "municipality_indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dico": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variant": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dataset_latest_period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_older_period": {
+          "type": "boolean"
+        },
+        "value_status": {
+          "enum": [
+            "observado",
+            "zero_convencao_fonte",
+            "ausente"
+          ]
+        },
+        "missing_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage_restriction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_stale": {
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "proprio",
+            "herdado",
+            "ausente"
+          ]
+        },
+        "origin_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "municipio",
+                "freguesia",
+                "distrito",
+                "regiao"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin_reference": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "enum": [
+                    "municipio",
+                    "freguesia",
+                    "distrito",
+                    "regiao"
+                  ]
+                },
+                "territory": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "criterion_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "level",
+                "territory",
+                "criterion_id",
+                "variant"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dico",
+        "criterion_id",
+        "category",
+        "variant",
+        "value",
+        "unit",
+        "period",
+        "dataset_latest_period",
+        "is_older_period",
+        "value_status",
+        "missing_reason",
+        "source_symbol",
+        "source_id",
+        "dataset_id",
+        "license_id",
+        "attribution",
+        "usage_restriction",
+        "is_stale",
+        "origin",
+        "origin_level",
+        "catalog_version",
+        "processed_at_utc",
+        "origin_reference"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "herdado"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "origin_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "level": {
+                    "enum": [
+                      "municipio",
+                      "freguesia",
+                      "distrito",
+                      "regiao"
+                    ]
+                  },
+                  "territory": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "criterion_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "variant": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "level",
+                  "territory",
+                  "criterion_id",
+                  "variant"
+                ]
+              },
+              "origin_level": {
+                "enum": [
+                  "municipio",
+                  "freguesia",
+                  "distrito",
+                  "regiao"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "origin_reference": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "ausente"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "value_status": {
+                "const": "ausente"
+              },
+              "missing_reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "origin_level": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "missing_reason": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "parish_indicator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dicofre": {
+          "type": "string",
+          "pattern": "^[0-9]{4}[0-9A-Z]{2}$"
+        },
+        "dico": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "criterion_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variant": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dataset_latest_period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_older_period": {
+          "type": "boolean"
+        },
+        "value_status": {
+          "enum": [
+            "observado",
+            "zero_convencao_fonte",
+            "ausente"
+          ]
+        },
+        "missing_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dataset_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage_restriction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_stale": {
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "proprio",
+            "herdado",
+            "ausente"
+          ]
+        },
+        "origin_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "municipio",
+                "freguesia",
+                "distrito",
+                "regiao"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "territorial_inheritance": {
+          "anyOf": [
+            {
+              "enum": [
+                "own",
+                "inherited",
+                "missing"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "origin_reference": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "level": {
+                  "enum": [
+                    "municipio",
+                    "freguesia",
+                    "distrito",
+                    "regiao"
+                  ]
+                },
+                "territory": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "criterion_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "variant": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "level",
+                "territory",
+                "criterion_id",
+                "variant"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dicofre",
+        "dico",
+        "criterion_id",
+        "category",
+        "variant",
+        "value",
+        "unit",
+        "period",
+        "dataset_latest_period",
+        "is_older_period",
+        "value_status",
+        "missing_reason",
+        "source_symbol",
+        "source_id",
+        "dataset_id",
+        "license_id",
+        "attribution",
+        "usage_restriction",
+        "is_stale",
+        "origin",
+        "origin_level",
+        "territorial_inheritance",
+        "catalog_version",
+        "processed_at_utc",
+        "origin_reference"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "herdado"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "origin_reference": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "level": {
+                    "enum": [
+                      "municipio",
+                      "freguesia",
+                      "distrito",
+                      "regiao"
+                    ]
+                  },
+                  "territory": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "criterion_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "variant": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "level",
+                  "territory",
+                  "criterion_id",
+                  "variant"
+                ]
+              },
+              "origin_level": {
+                "enum": [
+                  "municipio",
+                  "freguesia",
+                  "distrito",
+                  "regiao"
+                ]
+              },
+              "value": {
+                "type": "number"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "origin_reference": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "origin": {
+                "const": "ausente"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "value_status": {
+                "const": "ausente"
+              },
+              "missing_reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "origin_level": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "missing_reason": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rent_by_district_typology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "district_or_island": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "typology": {
+          "enum": [
+            "ALL",
+            "T0",
+            "T1",
+            "T2",
+            "T3",
+            "T4+"
+          ]
+        },
+        "n_listings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "n_outliers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "n_eligible": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rent_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rent_p25": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rent_p75": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "n_eur_m2": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "eur_m2_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sample_status": {
+          "enum": [
+            "suficiente",
+            "amostra_insuficiente",
+            "sem_anuncios"
+          ]
+        },
+        "snapshot_month": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "district_or_island",
+        "source_region",
+        "typology",
+        "n_listings",
+        "n_outliers",
+        "n_eligible",
+        "rent_median",
+        "rent_p25",
+        "rent_p75",
+        "n_eur_m2",
+        "eur_m2_median",
+        "sample_status",
+        "snapshot_month",
+        "source_id",
+        "license_id",
+        "attribution",
+        "catalog_version",
+        "processed_at_utc"
+      ]
+    },
+    "rent_by_municipality_typology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dico": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "typology": {
+          "enum": [
+            "ALL",
+            "T0",
+            "T1",
+            "T2",
+            "T3",
+            "T4+"
+          ]
+        },
+        "n_listings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "n_outliers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "n_eligible": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rent_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rent_p25": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rent_p75": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "n_eur_m2": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "eur_m2_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sample_status": {
+          "enum": [
+            "suficiente",
+            "amostra_insuficiente",
+            "sem_anuncios"
+          ]
+        },
+        "rent_coverage": {
+          "enum": [
+            "propria",
+            "insuficiente",
+            "regional_only",
+            "sem_anuncios"
+          ]
+        },
+        "snapshot_month": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "district_or_island": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_level": {
+          "anyOf": [
+            {
+              "enum": [
+                "municipio",
+                "distrito",
+                "regiao"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_level_eur_m2": {
+          "anyOf": [
+            {
+              "enum": [
+                "municipio",
+                "distrito",
+                "regiao"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "dico",
+        "typology",
+        "n_listings",
+        "n_outliers",
+        "n_eligible",
+        "rent_median",
+        "rent_p25",
+        "rent_p75",
+        "n_eur_m2",
+        "eur_m2_median",
+        "sample_status",
+        "rent_coverage",
+        "snapshot_month",
+        "source_id",
+        "license_id",
+        "attribution",
+        "district_or_island",
+        "source_region",
+        "reference_level",
+        "reference_level_eur_m2",
+        "catalog_version",
+        "processed_at_utc"
+      ]
+    },
+    "rent_by_parish_typology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dicofre": {
+          "type": "string",
+          "pattern": "^[0-9]{4}[0-9A-Z]{2}$"
+        },
+        "dico": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "typology": {
+          "enum": [
+            "ALL",
+            "T0",
+            "T1",
+            "T2",
+            "T3",
+            "T4+"
+          ]
+        },
+        "n_listings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "n_outliers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "n_eligible": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rent_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rent_p25": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rent_p75": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "n_eur_m2": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "eur_m2_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sample_status": {
+          "enum": [
+            "suficiente",
+            "amostra_insuficiente",
+            "sem_anuncios"
+          ]
+        },
+        "rent_coverage": {
+          "enum": [
+            "propria",
+            "insuficiente",
+            "regional_only",
+            "sem_anuncios"
+          ]
+        },
+        "snapshot_month": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "dicofre",
+        "dico",
+        "typology",
+        "n_listings",
+        "n_outliers",
+        "n_eligible",
+        "rent_median",
+        "rent_p25",
+        "rent_p75",
+        "n_eur_m2",
+        "eur_m2_median",
+        "sample_status",
+        "rent_coverage",
+        "snapshot_month",
+        "source_id",
+        "license_id",
+        "attribution",
+        "catalog_version",
+        "processed_at_utc"
+      ]
+    },
+    "rent_by_region_typology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "typology": {
+          "enum": [
+            "ALL",
+            "T0",
+            "T1",
+            "T2",
+            "T3",
+            "T4+"
+          ]
+        },
+        "n_listings": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "n_outliers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "n_eligible": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rent_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rent_p25": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rent_p75": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "n_eur_m2": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "eur_m2_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sample_status": {
+          "enum": [
+            "suficiente",
+            "amostra_insuficiente",
+            "sem_anuncios"
+          ]
+        },
+        "snapshot_month": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "attribution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processed_at_utc": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "source_region",
+        "typology",
+        "n_listings",
+        "n_outliers",
+        "n_eligible",
+        "rent_median",
+        "rent_p25",
+        "rent_p75",
+        "n_eur_m2",
+        "eur_m2_median",
+        "sample_status",
+        "snapshot_month",
+        "source_id",
+        "license_id",
+        "attribution",
+        "catalog_version",
+        "processed_at_utc"
+      ]
+    },
+    "municipality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dico": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "official_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalized_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "district_or_island": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "autonomous_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "area_km2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caop_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "collected_at_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "processed_at_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dico",
+        "official_name",
+        "caop_version",
+        "license_id"
+      ]
+    },
+    "parish": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dico": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$"
+        },
+        "official_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalized_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "district_or_island": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "autonomous_region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "area_km2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caop_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference_period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "license_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "collected_at_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "processed_at_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dicofre": {
+          "type": "string",
+          "pattern": "^[0-9]{4}[0-9A-Z]{2}$"
+        },
+        "parish_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "dico",
+        "dicofre",
+        "official_name",
+        "caop_version",
+        "license_id"
+      ]
+    },
+    "criteria_catalog_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criteria_catalog"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "criteria_normalization_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/criteria_normalization"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "data_quality_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/data_quality"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "municipality_climate_monthly_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/municipality_climate_monthly"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "municipality_indicator_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/municipality_indicator"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "parish_indicator_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parish_indicator"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "rent_by_district_typology_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rent_by_district_typology"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "rent_by_municipality_typology_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rent_by_municipality_typology"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "rent_by_parish_typology_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rent_by_parish_typology"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "rent_by_region_typology_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rent_by_region_typology"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "municipality_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/municipality"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "parish_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parish"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "rows"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "catalog_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_version": {
+          "type": "string",
+          "pattern": "^v[0-9a-f]{64}$"
+        },
+        "export_rules_version": {
+          "const": "1"
+        },
+        "rules_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "sha256",
+              "bytes",
+              "rows"
+            ]
+          },
+          "minItems": 12,
+          "maxItems": 12
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^[a-z0-9_/.-]+\\.json$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "table": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes",
+              "rows",
+              "table"
+            ]
+          },
+          "minItems": 9
+        },
+        "quality": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "pass"
+            },
+            "dbt_tests": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "status",
+            "dbt_tests",
+            "checks"
+          ]
+        },
+        "climate_units": {
+          "const": {
+            "temp_mean": "°C",
+            "temp_max_mean": "°C",
+            "temp_min_mean": "°C",
+            "precip_total": "mm/mês",
+            "sun_hours_mean": "h/dia",
+            "wind_mean": "km/h",
+            "humidity_mean": "%",
+            "extreme_days_pct": "%",
+            "valid_days": "dias",
+            "hot_days": "dias",
+            "cold_days": "dias",
+            "rain_days": "dias",
+            "snow_days": "dias",
+            "extreme_days": "dias",
+            "cid": "pontos",
+            "cia": "pontos",
+            "p_index": "pontos",
+            "s_index": "pontos",
+            "w_index": "pontos",
+            "tci": "índice 0–100"
+          }
+        }
+      },
+      "required": [
+        "contract_version",
+        "catalog_version",
+        "data_version",
+        "export_rules_version",
+        "rules_digest",
+        "inputs",
+        "files",
+        "quality",
+        "climate_units"
+      ]
+    },
+    "current": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": "1.0.0"
+        },
+        "data_version": {
+          "type": "string",
+          "pattern": "^v[0-9a-f]{64}$"
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "previous_version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^v[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "data_version",
+        "manifest_sha256",
+        "operation_id",
+        "previous_version"
+      ]
+    }
+  },
+  "description": "Selecione uma entidade por $ref interno; schema não requer rede."
+}

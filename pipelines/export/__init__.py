@@ -1,1 +1,1 @@
-"""Exportação estática local da Gold (feature 014; implementação pendente)."""
+"""Exportação estática local, validação e seleção versionada da Gold (feature 014)."""

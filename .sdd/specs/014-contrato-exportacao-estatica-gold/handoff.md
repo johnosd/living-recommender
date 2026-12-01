@@ -1,70 +1,49 @@
-## Contexto
+# Atualização após correções de convergência — 2026-12-01
 
-Repositório `J:\living-recommender`, branch `main` (`018d8a5`). Stack: Python3.12, uv, Arrow/DuckDB/dbt e JSON Schema. Feature **Planejada**: 20 tarefas em cinco fases. Próximo comando: `/sdd-execute 014-contrato-exportacao-estatica-gold`. Spec/backlog já tinham alterações locais; foram preservadas. Nenhuma alteração externa detectada ou entrega Git realizada.
+Fase6 concluída, C-001/C-002 corrigidos, 38/38 checkboxes. 969 testes completos passaram em 1110.12s (12 avisos); 18 regressões adicionais já incluídas na suíte, 5/5 contratos verdes, 14 travas íntegras, Ruff e model_docs aprovados. Prova real 004 pass; pacote `v9f22145a5c893b8ca6b98bcbb821b0e076b905383c903c3a0bafc8c830136758`, rules `96b3fd110503e60087356336236df3443d4be86e25cb37ba193c54a4ed3e447e`. 39183 arquivos intactos, CSV T2 preservado. Leitura obrigatória: tasks.md Phase6, plan.md Estado Atual/R-015/R-016 e evidência local. Próximo `/sdd-converge 014-contrato-exportacao-estatica-gold`; nenhuma entrega Git. O handoff abaixo descreve o checkpoint anterior à auditoria; as contagens/versões novas prevalecem.
 
-## O que a feature entrega
+---
 
-- **US1/P1:** contrato offline e consumidor de exemplo, sem lake/ranker.
-- **US2/P1:** pacote fiel, completo, reproduzível e imutável, com freguesias por município.
-- **US3/P2:** ativação/retorno local explícitos, com recuperação e preservação do vigente.
+# Handoff após execução — feature 014
 
-## Leitura obrigatória, em ordem
+2026-12-01, `J:\living-recommender`, main-base `233d655e77a3f4b8dc58577f589882f435a310a6`.
+Implementação local concluída em modo contínuo, 21 tasks e 13 gates (34/34 checkboxes).
+Nenhum commit/branch/push/PR efetuado. Próximo: `/sdd-converge 014-contrato-exportacao-estatica-gold`.
 
-Base: `.sdd/specs/014-contrato-exportacao-estatica-gold/`.
+## Entrega e leitura
 
-1. `spec.md`: escopo e aceite.
-2. `plan.md`: decisões D1–D8, riscos e gates.
-3. `tasks.md`: T001–T020 e rastreabilidade completa.
-4. `research.md`: escolhas e experimento dbt.
-5. `data-model.md`: arquivos, campos, versões e referências.
-6. `contracts/pacote-e-cli.md`: API Python, esquema e CLI.
-7. `logic/exportacao.md`: captura, fidelidade e identidade.
-8. `logic/selecao-local.md`: commit, concorrência e recuperação.
-9. `quickstart.md`: prova sintética/real separadas.
-10. `.planning/memory/constitution.md` na raiz: princípios; checks pré/pós **PASS**.
+1. `spec.md` e `tasks.md`: escopo, aceite e registros das cinco fases.
+2. `plan.md`: decisões, riscos R-001–R-014 e verificação final.
+3. `.docs/evidencias/014-exportacao-gold-local.md` na raiz: sumário sanitizado da prova real.
+4. `.docs/runbooks/exportacao_gold.md` e `quickstart.md`: operação/reprodução com novos IDs.
+5. `packages/contracts/README.md`, schema e exemplos: contrato/consumidor independente.
 
-## Testes de contrato
+Código em `pipelines/export/` e `pipelines/cli/export_gold.py`: captura/validação dbt em cópia,
+serialização fiel, pacote imutável, leitura municipal/particionada e seleção/retorno/recuperação.
+Testes travados permanecem imutáveis; não regravar `contract-tests.lock`.
 
-Travados: `tests/contracts/test_gold_static_export_contract.py` (**5**: US1 estados/compatibilidade; US2 fidelidade, herança e identidade; US3 recuperação) e `tests/fixtures/gold/export_static.py` (helper, zero casos).
+## Evidência final
 
-```powershell
-uv run --locked python -m pytest -q tests/contracts/test_gold_static_export_contract.py --basetemp .pytest_tmp/014-contract
-.\.planning\scripts\powershell\check-contract-tests.ps1 -Slug 014-contrato-exportacao-estatica-gold
-```
+- Suíte completa: 949 pass, 1223.25s (12 avisos de depreciação pandas no reprocessamento existente).
+- Verificação final da 014: 41 pass, 204.52s, 5/5 contratos; inclui duas regressões posteriores
+  à coleta completa. Contagens se sobrepõem. Ruff, model_docs e 14 travas passaram.
+- Prova real 003: `.data/014-proof-local-003/result.json`, status pass, 129 dbt pass.
+- A real `v5ac89b9f941195cef170c791354e50e8b22c17b9cd5836c17ba102f2fc84b2a1`, rules `e0d05166b917e4166f7a2132c1c1c0a8a09b9219f520b713cdb727ec5b02a1e7`.
+- 308 municípios/3259 freguesias, 933 arquivos/202503817 bytes; 100% dos campos incluídos reconciliados.
+- 35732 arquivos preexistentes intactos; repetição unchanged; seleção A→B→A e alvo inválido recusado em sandbox.
+- B synthetic-demo, não segunda captura de produção. Current da raiz real continua ausente.
+- CI synthetic-ci reproduzido no Windows local. CI remoto/Linux e scan no SHA dependem de entrega Git autorizada.
 
-Confirmados cinco vermelhos por **NotImplementedError**, sem falha de import/fixture. Trava Python informa unknown; pytest confirmou cinco casos. Todas as 14 travas íntegras; preservar especialmente 011/012/013. Regressão Gold: **76 passaram**; experimento dbt isolado: **129 passaram**; Ruff/docs passaram. Isso ainda não comprova exportação real.
+## Cuidados para continuidade
 
-## Stubs criados
-
-- `pipelines/export/__init__.py`: namespace.
-- `pipelines/export/package.py`: PackageError, validate_document, capture_inputs, export_gold, validate_package, read_municipal/read_parishes.
-- `pipelines/export/selection.py`: select_version/recover_selection.
-
-Corpos provisórios, não travados; implementar sem editar contratos/helper travados.
-
-## Armadilhas já mapeadas
-
-- Catálogo não identifica todos os dados; hash completo é obrigatório.
-- Amostra mínima pertence à origem/medida; missing inclui herdados; herança territorial dos Censos é distinta.
-- Arrow null não é NaN/Inf; preservar precisão/proveniência.
-- Não reconstruir Gold real nem consultar provedores; enriquecimento encerrado, quatro atribuições preservadas. Google continua permitido.
-- Current ainda ausente; primeira ativação precisa funcionar. Lock/recovery devem ser provados no Windows e Linux.
-- dbt instalado rejeita --no-store-failures; usar configuração false e desativar telemetria conforme research.
-- Prova A real/B identificado ocorre em sandbox; B sintético nunca vira captura de produção ou vigente da raiz real.
-
-## Pendências do Analyze
-
-Nenhuma. Recomendação: seguir para execução.
-
-## Gate de pronto
-
-Cinco contratos verdes, todas as travas íntegras e:
-
-```powershell
-uv run --locked ruff check pipelines tests
-uv run --locked python -m pytest -q --basetemp .pytest_tmp/014-execute
-uv run --locked python -m pipelines.cli.model_docs --check
-```
-
-Executar capture/generate/validate e quickstart real (T018); registrar equivalência/preservação/retorno, atualizar README, runbook e docs do contrato. Confirmar CI/segredos no SHA quando houver entrega Git autorizada. Sem prova real, SC-009 permanece pendente. Navegador e hardware físico não se aplicam.
-
+- Não reconstruir Gold real, consultar provedores, alterar pesos/faixas ou ampliar escopo.
+- Enriquecimento Idealista encerrado; preservar quatro associações validadas; Google permitido.
+- DICOFRE oficial também aceita sufixos alfanuméricos `[0-9]{4}[0-9A-Z]{2}`.
+- Somente levels/modes/options/reference_periods do catálogo são JSON em texto; `_joined` é texto exato.
+- Attribution nullable existente foi preservada; origem/período/licença ausentes ou vazios bloqueiam valor.
+- Saída operacional JSON usa escapes Unicode por cp1252; arquivos publicados seguem UTF-8.
+- Carga municipal/comum ~20MiB: medir/otimizar na futura integração frontend, sem SLA presumido.
+- Provas 001 (falha), 002 e 003 foram preservadas. Mudança de engine/schema/regras requer nova captura;
+  não reaproveitar recibo antigo nem apagar históricos para refazer o teste.
+- VIRTUAL_ENV antigo C: é ignorado por uv; continuar `uv run --locked` na `.venv` do J:, sem --active.
+- Não extrapolar prova de processo/IO para queda física de energia, frontend, ranker, nuvem ou automação mensal.
