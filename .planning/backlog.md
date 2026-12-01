@@ -43,6 +43,7 @@ update-bug-status.ps1.
 | 011-marts-indicadores-catalogo | Marts de indicadores e criteria_catalog versionado | Convergida | 58/58 tasks | 2026-11-24 |
 | 012-aluguel-distrito-regiao | Aluguel por distrito e por região na Gold, com herança marcada | Convergida | 43/43 tasks | 2026-11-26 |
 | 013-idealista-reprocessamento-territorial | Idealista por concelho — revisão territorial e reprocessamento local | Convergida | 61/61 tasks | 2026-11-30 |
+| 014-contrato-exportacao-estatica-gold | Contrato e exportação estática da Gold | Planejada | 0/33 tasks | 2026-12-01 |
 
 ## Melhorias Ad-hoc
 

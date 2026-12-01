@@ -1,0 +1,17 @@
+{
+  "feature": "014-contrato-exportacao-estatica-gold",
+  "lockedAt": "2026-12-01 09:23",
+  "total": null,
+  "files": [
+    {
+      "path": "tests/contracts/test_gold_static_export_contract.py",
+      "sha256": "c7dd17190dac507bf4955c8da2494c8d383644823c8a3bf7ff15cf623f107012",
+      "tests": "unknown"
+    },
+    {
+      "path": "tests/fixtures/gold/export_static.py",
+      "sha256": "561375f0cfdd131fe1c9fcbfde5bab9ee9dd04783a36a86d6f72fa50f5bf47ff",
+      "tests": "unknown"
+    }
+  ]
+}
